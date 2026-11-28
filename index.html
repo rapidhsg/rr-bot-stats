@@ -247,6 +247,20 @@
   @media (max-width: 980px) { .two.even { grid-template-columns: 1fr; } }
   @media (max-width: 720px) { .tabs { padding: 0; } .tabs button { flex: 1; min-width: 0; padding: 11px 6px 8px; font-size: 15px; } }
 </style>
+<script>
+/* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
+   On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
+const BUILD = '2026-11-29.1';
+(function(){
+  try {
+    if (sessionStorage.getItem('rrbot-reloaded') === BUILD) return;
+    fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
+      const m = t.match(/const BUILD = '([^']+)'/);
+      if (m && m[1] !== BUILD) { sessionStorage.setItem('rrbot-reloaded', m[1]); location.replace(location.pathname + '?v=' + m[1] + location.hash); }
+    }).catch(() => {});
+  } catch(e) {}
+})();
+</script>
 </head>
 <body>
 <header class="brand">
