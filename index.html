@@ -50,6 +50,10 @@
   .chip .cell { padding: 5px 12px; display: flex; flex-direction: column; justify-content: center; }
   .chip small { font-family: var(--display); font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
   .chip b { font-family: var(--display); font-weight: 900; font-size: 17px; line-height: 1.05; }
+  .chip.upd .cell { padding: 8px 22px 7px; min-width: 250px; }
+  .chip.upd small { font-size: 11px; }
+  .chip.upd b { font-size: 24px; white-space: nowrap; }
+  .chip.upd .sub2 { font-weight: 600; letter-spacing: .04em; margin-top: 1px; }
 
   /* Period strip */
   .strip { background: var(--pitch-black); color: var(--solar-white); display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -140,10 +144,11 @@
     .tile .v { font-size: 42px; } .tile.hero .v { font-size: 48px; }
   }
   /* --- v3 additions --- */
-  .tabs { background: var(--pitch-black); display: flex; gap: 0; padding: 0 28px; border-top: 1px solid #333; }
-  .tabs button { font-family: var(--display); font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: .05em; color: #BDBDBD; background: none; border: 0; padding: 12px 18px 10px; cursor: pointer; border-bottom: 4px solid transparent; }
-  .tabs button:hover { color: var(--solar-white); }
-  .tabs button[aria-selected="true"] { color: var(--flash-yellow); border-bottom-color: var(--flash-yellow); }
+  .tabs { background: #111; display: flex; justify-content: center; padding: 0 28px; border-top: 1px solid #333; border-bottom: 1px solid #333; }
+  .tabs button { font-family: var(--display); font-weight: 800; font-size: 18px; text-transform: uppercase; letter-spacing: .06em; color: #BDBDBD; background: none; border: 0; border-left: 1px solid #333; padding: 14px 34px 11px; cursor: pointer; border-bottom: 4px solid transparent; min-width: 170px; }
+  .tabs button:last-child { border-right: 1px solid #333; }
+  .tabs button:hover { color: var(--solar-white); background: #1C1C1C; }
+  .tabs button[aria-selected="true"] { color: var(--flash-yellow); border-bottom-color: var(--flash-yellow); background: var(--pitch-black); }
   .tabs .count { background: var(--rapid-red); color: var(--solar-white); font-size: 11px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
   .view[hidden] { display: none; }
   .toolbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -187,9 +192,60 @@
   .study p, .study li { color: #333; font-size: 14px; max-width: 900px; }
   .study ul { margin: 4px 0; padding-left: 20px; }
   .study .meta { color: var(--steel); font-size: 12px; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+  .editbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--solar-white); outline: 1px solid var(--rule); padding: 10px 14px; margin-bottom: 12px; font-size: 13px; }
+  .editbar.on { background: #FFFFD6; outline-color: #E8E800; }
+  .editbar button, .ubtns button { font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; border: 2px solid var(--pitch-black); background: var(--flash-yellow); color: var(--pitch-black); padding: 5px 14px; cursor: pointer; }
+  .editbar.on button { background: var(--solar-white); }
+  .editbar em { margin-left: auto; font-style: normal; color: var(--steel); font-size: 12px; }
+  .tick input:disabled + span { opacity: .55; }
+  dialog#unlock { border: 0; padding: 0; max-width: 440px; width: 92%; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  dialog#unlock::backdrop { background: rgba(0,0,0,.55); }
+  dialog#unlock form { padding: 20px 22px; border-top: 6px solid var(--rapid-red); }
+  dialog#unlock h3 { margin: 0 0 6px; font-family: var(--display); font-weight: 900; font-size: 24px; text-transform: uppercase; }
+  dialog#unlock p { font-size: 13px; color: #333; margin: 0 0 12px; }
+  dialog#unlock label { display: block; font-family: var(--display); font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  dialog#unlock input { display: block; width: 100%; margin-top: 4px; font: 14px var(--body); padding: 8px 10px; border: 2px solid var(--pitch-black); }
+  .umsg { color: var(--block-ink) !important; min-height: 18px; }
+  .ubtns { display: flex; justify-content: flex-end; gap: 8px; }
+  .ubtns button:not(.primary) { background: var(--solar-white); }
+  .tsum { display: grid; grid-template-columns: repeat(3, 150px) 1fr; gap: 0; background: var(--pitch-black); color: var(--solar-white); margin-bottom: 14px; }
+  .tsum > div { padding: 12px 18px; border-left: 1px solid #333; }
+  .tsum > div:first-child { border-left: 0; }
+  .tsum b { display: block; font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1; color: var(--flash-yellow); }
+  .tsum small { font-family: var(--display); font-weight: 800; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #BDBDBD; }
+  .tprog span { display: block; height: 10px; background: #333; margin-top: 10px; }
+  .tprog i { display: block; height: 100%; background: var(--success); }
+  .tfilter { margin-bottom: 16px; }
+  .todos { display: grid; gap: 10px; }
+  .todo { background: var(--solar-white); outline: 1px solid var(--rule); display: grid; grid-template-columns: 54px 1fr; box-shadow: inset 4px 0 0 var(--steel); }
+  .todo.p-high { box-shadow: inset 4px 0 0 var(--rapid-red); }
+  .todo.p-medium { box-shadow: inset 4px 0 0 #F2A600; }
+  .todo.is-done { box-shadow: inset 4px 0 0 var(--success); background: #FAFCFA; }
+  .todo.is-done h3 { text-decoration: line-through; color: var(--steel); }
+  .tick { display: grid; place-items: center; cursor: pointer; padding-top: 4px; align-self: start; height: 56px; }
+  .tick input { position: absolute; opacity: 0; }
+  .tick span { width: 24px; height: 24px; border: 2px solid var(--pitch-black); background: #fff; display: grid; place-items: center; }
+  .tick input:checked + span { background: var(--success-ink); border-color: var(--success-ink); }
+  .tick input:checked + span::after { content: "✓"; color: #fff; font-weight: 900; font-size: 15px; }
+  .tick input:focus-visible + span { outline: 3px solid var(--flash-yellow); }
+  .tbody { padding: 12px 16px 12px 0; }
+  .tmeta { display: flex; gap: 8px; flex-wrap: wrap; font-family: var(--display); font-weight: 800; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+  .tmeta .pri { color: var(--solar-white); background: var(--steel); padding: 1px 6px; }
+  .p-high .tmeta .pri { background: var(--rapid-red); }
+  .p-medium .tmeta .pri { background: #F2A600; color: #000; }
+  .tmeta .when { color: var(--success-ink); }
+  .todo h3 { margin: 3px 0 4px; font-family: var(--display); font-weight: 800; font-size: 20px; text-transform: uppercase; line-height: 1.15; }
+  .auto { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; margin: 2px 0 4px; background: var(--page); color: #333; }
+  .auto.ok { background: var(--success-tint); color: var(--success-ink); }
+  .auto.no { background: var(--block-tint); color: var(--block-ink); }
+  .todo details summary { cursor: pointer; font-family: var(--display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--pitch-black); margin-top: 4px; }
+  .todo details p, .todo details li { font-size: 13px; color: #333; max-width: 900px; }
+  .todo details ul { margin: 4px 0; padding-left: 18px; }
+  .todo .src { color: var(--steel); font-size: 12px; }
+  @media (max-width: 720px) { .tsum { grid-template-columns: 1fr 1fr 1fr; } .tprog { grid-column: 1 / -1; border-left: 0 !important; } }
   .sectitle { font-family: var(--display); font-weight: 900; font-size: 22px; text-transform: uppercase; margin: 6px 0 12px; }
   @media (max-width: 980px) { .two.even { grid-template-columns: 1fr; } }
-  @media (max-width: 720px) { .tabs { padding: 0 8px; } .tabs button { padding: 10px 10px 8px; font-size: 14px; } }
+  @media (max-width: 720px) { .tabs { padding: 0; } .tabs button { flex: 1; min-width: 0; padding: 11px 6px 8px; font-size: 15px; } }
 </style>
 </head>
 <body>
@@ -197,7 +253,7 @@
   <img src="assets/rr-logo-white.svg" alt="Rapid Roofing">
   <h1>AI Bot Board</h1>
   <div class="chips">
-    <div class="chip"><div class="cell"><small>Server logs through</small><b id="asof">—</b></div></div>
+    <div class="chip upd"><div class="cell"><small>Last updated</small><b id="asof">—</b><small id="asofSub" class="sub2"></small></div></div>
   </div>
 </header>
 
@@ -211,6 +267,7 @@
 <nav class="tabs" role="tablist">
   <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
   <button role="tab" data-tab="findings" aria-selected="false">Findings<span class="count" id="fCount"></span></button>
+  <button role="tab" data-tab="improve" aria-selected="false">Improvements<span class="count" id="tCount"></span></button>
   <button role="tab" data-tab="history" aria-selected="false">History</button>
 </nav>
 
@@ -270,7 +327,7 @@
         <table id="missing"></table>
       </section>
       <section class="panel">
-        <h2>Real pages AI bots were blocked from (403)</h2>
+        <h2>Pages AI bots were blocked from (403)</h2>
         <table id="blockedPages"></table>
       </section>
     </div>
@@ -281,6 +338,23 @@
     <div class="sectitle" id="fTitle">Findings</div>
     <div class="findings" id="allFindings"></div>
     <p class="note">Findings are worked out from the log data every time the page loads, so they refresh each morning after the server pushes the previous day’s data. They compare the selected range with the period right before it.</p>
+  </section>
+
+  <!-- IMPROVEMENTS -->
+  <section class="view" id="v-improve" hidden>
+    <div class="sectitle">Growing AI visibility · to-do list</div>
+    <p class="intro" style="margin-top:-4px">What to change so ChatGPT, Claude and Perplexity read, trust and recommend Rapid Roofing more often. Built from this site’s own log data plus published research on how AI search picks sources.</p>
+    <div id="todoWrap"></div>
+    <dialog id="unlock">
+      <form onsubmit="doUnlock(event)">
+        <h3>Unlock editing</h3>
+        <p>Ticks are saved to the <b>rr-bot-stats</b> GitHub repo so the whole team sees them. Enter your name and a GitHub token with <b>Contents: Read and write</b> on that repo. It’s stored only in this browser.</p>
+        <label>Your name<input id="uName" autocomplete="name" placeholder="e.g. Ankit"></label>
+        <label>GitHub token<input id="uToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+        <p id="uMsg" class="umsg"></p>
+        <div class="ubtns"><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="submit" class="primary">Unlock</button></div>
+      </form>
+    </dialog>
   </section>
 
   <!-- HISTORY -->
@@ -345,7 +419,7 @@ const CATS = [
   {k:'other', label:'Other errors', color:'#B8B5B1'},
   {k:'probe', label:'Fake / probe', color:'#8A5A00'}
 ];
-const PROBE = /\.env|\.(ya?ml|ini|bak|old|sql|key|pem|mjs|conf|config|toml|log|sh|zip|tar|gz)(\?|$)|\.php|(^|\/)\.(git|aws|ssh|vscode|docker|svn|ht|output|next|circleci|gitlab)|docker-compose|wp-config|xmlrpc|userfiles|phpinfo|cgi-bin|\/(vendor|node_modules|actuator|debug)\b/i;
+const PROBE = /\.env|\.(ya?ml|ini|bak|old|sql|key|pem|mjs|conf|config|toml|log|sh|zip|tar|gz|py|rb|tfstate|backup|swp)(\?|$)|\.php|(^|\/)\.|docker-compose|wp-config|xmlrpc|userfiles|phpinfo|cgi-bin|debug-trigger|tfstate|\/proc\/|\/(vendor|node_modules|actuator|debug)\b|^\/[a-z0-9]{16,}\/?$/i;
 const ASSET = /\.(jpe?g|png|gif|webp|avif|svg|ico|css|js|woff2?|ttf|eot|xml|txt|json|map|pdf|mp4|webm)(\?|$)|^\/(wp-json|wp-content|wp-includes|wp-admin|feed|comments\/feed)\b/i;
 
 let rows = [], range = 30, tab = 'overview';
@@ -377,6 +451,15 @@ fetch('hits.tsv?v=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.text(
   render();
 }).catch(() => { document.getElementById('asof').textContent = 'No data'; });
 
+// last update time (when the server last pushed hits.tsv), shown in New York time
+const estFmt = d => d.toLocaleString('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'});
+fetch('https://api.github.com/repos/rapidhsg/rr-bot-stats/commits?path=hits.tsv&per_page=1')
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(j => new Date(j[0].commit.committer.date))
+  .catch(() => fetch('hits.tsv', {method:'HEAD', cache:'no-store'}).then(r => new Date(r.headers.get('last-modified'))))
+  .then(d => { if (!isNaN(d)) document.getElementById('asof').textContent = estFmt(d); })
+  .catch(() => {});
+
 document.querySelectorAll('.range button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.range button').forEach(x => x.setAttribute('aria-pressed', x === b));
   range = +b.dataset.r; render();
@@ -385,11 +468,11 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + tab);
-  document.getElementById('toolbar').style.display = tab === 'history' ? 'none' : '';
+  document.getElementById('toolbar').style.display = (tab === 'history' || tab === 'improve') ? 'none' : '';
   if (tab === 'overview') render();
   history.replaceState(null, '', tab === 'overview' ? location.pathname : '#' + tab);
 });
-const startTab = location.hash.slice(1); if (['findings','history'].includes(startTab)) document.querySelector(`[data-tab=${startTab}]`).click();
+const startTab = location.hash.slice(1); if (['findings','history','improve'].includes(startTab)) document.querySelector(`[data-tab=${startTab}]`).click();
 
 /* ---------- findings engine ---------- */
 function findings(cur, prev, label, all, curStart){
@@ -417,7 +500,7 @@ function findings(cur, prev, label, all, curStart){
     const nonHome = topP.find(([p]) => p !== '/');
     F.push({t:'info', ic:'★', h:`Most-read page: ${topP[0][0] === '/' ? 'Home page' : esc(dec(topP[0][0]))}`, p:`${topP[0][1]} fetches, out of ${topP.length} different pages AI assistants read.${nonHome && topP[0][0] === '/' ? ` Top inner page: ${link(nonHome[0])} (${nonHome[1]}).` : ''}`, w: 6});
   }
-  if (all && curStart) {
+  if (all && curStart && (new Date(curStart) - new Date(all[0].date)) / 864e5 >= 14) {
     const seenBefore = new Set(all.filter(r => r.date < curStart && r.cat === 'real' && ASSIST.includes(r.bot)).map(r => r.page));
     if (seenBefore.size) {
       const fresh = topP.filter(([p]) => !seenBefore.has(p));
@@ -475,7 +558,7 @@ function render(){
 
   const total = realA(inR, ASSIST), ptotal = hasPrev ? realA(prev, ASSIST) : null;
   const label = range ? `in the last ${days.length} days` : 'since tracking began';
-  document.getElementById('asof').textContent = nice(last);
+  document.getElementById('asofSub').textContent = 'Data through ' + nice(last);
   document.getElementById('refreshed').textContent = nice(last) + ', ' + last.slice(0,4);
   document.getElementById('sRange').textContent = `${nice(start)} – ${nice(last)}`;
   document.getElementById('sTotal').textContent = fmt(total);
@@ -558,6 +641,7 @@ function render(){
   pageTable('blockedPages', r => r.cat === 'blocked', ALLBOTS, 'Nothing blocked in this range.', false);
 
   renderHistory(first, last);
+  if (!ticksLoaded && !window._ticksReq) { window._ticksReq = true; loadTicks(); } else renderTodos();
 }
 
 /* ---------- history: complete Mon–Sun weeks ---------- */
@@ -575,6 +659,232 @@ function renderHistory(first, last){
     out += `<details class="week"${i === 0 ? ' open' : ''}><summary><b>Week of ${nice(s)} – ${nice(e)}</b><span class="pill">${fmt(n)} real assistant fetches</span>${deltaHtml(n, pn)}</summary><div class="findings">${F.map(findingHtml).join('')}</div></details>`;
   });
   document.getElementById('weeks').innerHTML = out || '<p class="note">The first full week will show here once it’s complete.</p>';
+}
+
+
+/* ---------- improvements (to-do) ---------- */
+// Ticks are saved in this browser (localStorage). Items with `check` are also verified from the log data.
+const TODOS = [
+  {id:'unblock-claude', area:'Access', pri:'High', effort:'S', owner:'Dev',
+   title:'Unblock ClaudeBot and Claude-SearchBot',
+   why:'Every real request from both bots gets a 403. robots.txt allows all bots (Yoast default), so the block is at the server or Cloudflare level, not robots.txt. Claude-SearchBot is the bot Claude uses for its search results, so while it is blocked the site can’t appear as a Claude search source.',
+   how:['Cloudways → Application → Cloudflare add-on: check “AI Crawler Blocking” and bot/WAF rules.','Check any WordPress security plugin rules for “ClaudeBot” / “Anthropic”.','After changing, watch this dashboard: the bots should switch from BLOCKED to OK within a day.'],
+   check: d => botBlockCheck(d, ['ClaudeBot','Claude-SearchBot'])},
+  {id:'keep-search-bots', area:'Access', pri:'High', effort:'S', owner:'Dev',
+   title:'Keep OAI-SearchBot and PerplexityBot allowed',
+   why:'OpenAI says sites that block OAI-SearchBot are not shown in ChatGPT search answers. These two bots read the site normally today; this item stays ticked by the data as long as that holds.',
+   how:['Don’t add Disallow rules for them in robots.txt.','Re-check after any Cloudflare / security-plugin change.'],
+   src:'https://developers.openai.com/api/docs/bots',
+   check: d => botBlockCheck(d, ['OAI-SearchBot','PerplexityBot'])},
+  {id:'fix-404s', area:'Access', pri:'High', effort:'S', owner:'Dev',
+   title:'Redirect the broken URLs AI bots try',
+   why:'AI tools guess common URLs. When they hit a 404 they cite nothing or another site. Seen in the logs: /contact-us/, /contact, /about, /about-us/, /commercial-roofing/, /seamless-gutter-installation/, /blog-2/, /blog/how-long-does-roof-last.',
+   how:['Add 301 redirects to the closest real page (Yoast Premium redirects or the Redirection plugin).','Use the “Broken links AI bots hit (404)” table on the Overview tab as the live list.'],
+   check: d => { const n = new Set(d.last7.filter(r => r.cat === 'missing' && !r.asset).map(r => r.page)).size; return n === 0 ? {ok:true, msg:'No broken URLs hit in the last 7 days'} : {ok:false, msg:`${n} broken URL${n > 1 ? 's' : ''} hit in the last 7 days`}; }},
+  {id:'speed', area:'Access', pri:'Medium', effort:'M', owner:'Dev',
+   title:'Make pages answer faster for bots',
+   why:'Status 499 in the logs means the bot gave up before the page loaded. AI fetchers wait a few seconds at most. Core Web Vitals are already failing in Search Console, and Varnish is off.',
+   how:['Serve cached HTML for anonymous visitors (page cache / Cloudflare edge cache for HTML).','Re-test Varnish on staging, or use a cache plugin that preserves URL parameters.','Target: under 1 s server response for the top pages in the Overview tables.'],
+   check: d => { const n = d.last7.filter(r => r.status === '499' && r.cat !== 'probe').length; return n <= 2 ? {ok:true, msg:`${n} bot timeouts (499) in the last 7 days`} : {ok:false, msg:`${n} bot timeouts (499) in the last 7 days`}; }},
+  {id:'html-content', area:'Access', pri:'Medium', effort:'S', owner:'Dev',
+   title:'Keep key content in plain HTML, not JavaScript-only',
+   why:'Studies of hundreds of millions of fetches found ChatGPT, Claude and Perplexity crawlers download JavaScript but don’t run it. Anything that only appears after JS runs (some sliders, tabs, review widgets, price calculators) is invisible to them.',
+   how:['View a page with JavaScript disabled, or run “curl” on it, and check that prices, FAQs, service areas and reviews are in the HTML.','Replace JS-only widgets on key pages with server-rendered text.'],
+   src:'https://vercel.com/blog/the-rise-of-the-ai-crawler'},
+
+  {id:'bing-wmt', area:'Discovery', pri:'High', effort:'S', owner:'SEO',
+   title:'Verify the site in Bing Webmaster Tools and turn on IndexNow',
+   why:'ChatGPT search gets many of its candidate pages from Bing. A page Bing hasn’t indexed is much less likely to be cited.',
+   how:['Add and verify rapidrestoreny.com in Bing Webmaster Tools (it can import from Google Search Console).','Submit sitemap_index.xml.','Enable IndexNow so new or updated posts are pushed to Bing straight away.'],
+   src:'https://searchengineland.com/how-does-chatgpt-conduct-local-searches-454894'},
+  {id:'bing-places', area:'Discovery', pri:'High', effort:'S', owner:'SEO',
+   title:'Claim and complete Bing Places for all 5 locations',
+   why:'Local-SEO studies list Bing Places as a key source behind ChatGPT’s local recommendations.',
+   how:['Import from Google Business Profile, then check name, address, phone, hours, categories and photos.','Use exactly the same NAP as the site’s RoofingContractor schema.'],
+   src:'https://www.localfalcon.com/blog/chatgpt-local-search-data-sources-where-does-business-info-come-from'},
+  {id:'reviews', area:'Discovery', pri:'Medium', effort:'M', owner:'Marketing',
+   title:'Build reviews beyond Google (Yelp, BBB, Angi, Houzz)',
+   why:'Yelp licensed its reviews and business data to OpenAI in 2026, and ChatGPT cross-checks several sources before recommending a local business.',
+   how:['Add Yelp and one more platform to the review-request flow (GHL).','Keep profiles complete and consistent with the site.'],
+   src:'https://www.webfx.com/blog/ai/yelp-chatgpt/'},
+  {id:'mentions', area:'Discovery', pri:'Medium', effort:'L', owner:'Marketing',
+   title:'Earn mentions on other local sites',
+   why:'In an 800-search BrightLocal study, 27% of ChatGPT’s local sources were mentions of the business on other sites, not the business’s own site.',
+   how:['Target “best roofers on Long Island” lists, local news, chambers of commerce and supplier/manufacturer directories.','Answer genuine roofing questions in local communities (e.g. Long Island subreddits) where it’s welcome.'],
+   src:'https://brightlocal.com/research/uncovering-chatgpt-search-sources/'},
+
+  {id:'refresh-prices', area:'Content', pri:'High', effort:'S', owner:'SEO',
+   title:'Update the “roofing shingles prices 2024” post to current prices',
+   why:'AI bots already read this post (it’s in the Overview tables), but its title and figures say 2024. AI answers about cost favour current, dated numbers.',
+   how:['Update prices and the year in the title and URL (301 the old URL).','Show “Last updated” on the page and in the Article schema dateModified.']},
+  {id:'answer-first', area:'Content', pri:'High', effort:'M', owner:'SEO',
+   title:'Add hard numbers, sources and expert quotes to the top-read guides',
+   why:'In the Princeton GEO study, adding quotations, statistics and cited sources raised a page’s visibility in AI answers by roughly 30–40%; keyword stuffing made it worse.',
+   how:['Start with the pages AI bots read most: roof replacement cost (Long Island), cedar shake lifespan, shingle comparisons, metal roof pros/cons.','Open each with a 2–3 sentence direct answer, then specific Long Island figures (price ranges, lifespans, permit rules).','Quote a named Rapid Roofing project advisor and cite manufacturer or code sources.'],
+   src:'https://arxiv.org/abs/2311.09735'},
+  {id:'faq-questions', area:'Content', pri:'Medium', effort:'M', owner:'SEO',
+   title:'Answer the exact questions people ask AI, on service pages',
+   why:'Assistant traffic is mostly the home page and cost/lifespan guides, which points to question-style searches.',
+   how:['Add short FAQ blocks, e.g. “How much does a roof replacement cost on Long Island?”, “Does homeowners insurance cover roof replacement in NY?”, “How long does a roof replacement take?”.','Keep FAQPage schema in sync with the visible text.']},
+  {id:'town-pages', area:'Content', pri:'Medium', effort:'L', owner:'SEO',
+   title:'Make each town page genuinely local',
+   why:'Bots read town pages such as Wantagh and Port Jefferson. Near-duplicate town pages give AI nothing specific to cite for “roofer in [town]”.',
+   how:['Add real local projects, photos, permit notes and reviews from that town.','Link each town page from its nearest office location page.']},
+  {id:'credentials', area:'Content', pri:'Low', effort:'S', owner:'SEO',
+   title:'Show credentials clearly on author and about pages',
+   why:'Author pages are read by bots. Clear licence numbers, certifications and years of experience help AI trust and cite the source.',
+   how:['Add licence numbers, manufacturer certifications and insurance details as plain text.','Keep the Person schema on author pages matching the visible text.']},
+
+  {id:'ga4-ai', area:'Measure', pri:'High', effort:'S', owner:'SEO',
+   title:'Track visits that come from AI tools in GA4',
+   why:'This dashboard shows bots reading the site. GA4 shows people clicking through from AI answers, which is the outcome that matters.',
+   how:['Create a custom channel group “AI assistants” matching referrers chatgpt.com, perplexity.ai, claude.ai, copilot.microsoft.com, gemini.google.com.','Mark lead-form submits from that channel in GHL reporting.']},
+  {id:'prompt-test', area:'Measure', pri:'Medium', effort:'S', owner:'SEO',
+   title:'Run a monthly AI answer check',
+   why:'Bot visits don’t show whether Rapid Roofing is named in the answer. A fixed prompt set does.',
+   how:['Ask ChatGPT, Claude, Perplexity and Gemini the same 10 questions monthly (e.g. “best roofing company in Suffolk County”, “roof replacement cost Long Island”).','Log whether Rapid Roofing is mentioned or linked, and which competitors are.']},
+  {id:'ip-verify', area:'Measure', pri:'Low', effort:'M', owner:'Dev',
+   title:'Verify bots by IP for exact counts',
+   why:'Some scanners fake AI bot names on real pages too. OpenAI and Perplexity publish their bots’ IP ranges.',
+   how:['Store the IP in hits.tsv and check against openai.com/searchbot.json, gptbot.json, chatgpt-user.json and Perplexity’s lists.'],
+   src:'https://developers.openai.com/api/docs/bots'},
+  {id:'llms-txt', area:'Measure', pri:'Low', effort:'S', owner:'Dev',
+   title:'Optional: add an llms.txt file',
+   why:'A proposed standard listing a site’s key pages for AI tools. No major AI company has confirmed using it, so treat it as cheap and optional.',
+   how:['Yoast can generate one (Settings → llms.txt) if available in your version.']}
+];
+
+function botBlockCheck(d, bots){
+  const parts = bots.map(b => {
+    const rs = d.last7.filter(r => r.bot === b && r.cat !== 'probe');
+    const bl = rs.filter(r => r.cat === 'blocked').length;
+    return {b, n: rs.length, share: rs.length ? Math.round(bl / rs.length * 100) : null};
+  });
+  const seen = parts.filter(p => p.n >= 3);
+  if (!seen.length) return {ok:null, msg:'Not enough recent visits to check'};
+  const bad = seen.filter(p => p.share >= 20);
+  return bad.length ? {ok:false, msg: bad.map(p => `${p.b} blocked ${p.share}% (last 7 days)`).join(' · ')}
+                    : {ok:true, msg: seen.map(p => `${p.b} OK`).join(' · ') + ' (last 7 days)'};
+}
+
+/* shared tick state: todos.json in the GitHub repo. Anyone can read it; ticking needs a GitHub token with write access to this repo, saved only in the ticking person's browser. */
+const REPO = 'rapidhsg/rr-bot-stats', STATE_PATH = 'todos.json';
+const AKEY = 'rrbot-editor-v1';
+let todoArea = 'All', ticks = {}, ticksSha = null, ticksLoaded = false, saving = false, todoMsg = '';
+const getAuth = () => { try { return JSON.parse(localStorage.getItem(AKEY)) || null; } catch(e) { return null; } };
+const setAuth = a => { try { a ? localStorage.setItem(AKEY, JSON.stringify(a)) : localStorage.removeItem(AKEY); } catch(e) {} };
+const b64enc = str => btoa(unescape(encodeURIComponent(str)));
+const b64dec = b => decodeURIComponent(escape(atob(b.replace(/\n/g,''))));
+const gh = (url, opts = {}) => { const a = getAuth(); const h = {'Accept':'application/vnd.github+json', ...(opts.headers || {})}; if (a) h.Authorization = 'Bearer ' + a.token; return fetch('https://api.github.com' + url, {...opts, headers: h, cache: 'no-store'}); };
+
+async function loadTicks(){
+  try {
+    const r = await gh(`/repos/${REPO}/contents/${STATE_PATH}?ref=main`);
+    if (r.status === 404) { ticks = {}; ticksSha = null; }
+    else if (r.ok) { const j = await r.json(); ticks = JSON.parse(b64dec(j.content) || '{}'); ticksSha = j.sha; }
+    else throw new Error('api');
+  } catch(e) {
+    try { ticks = await fetch(STATE_PATH + '?v=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : {}); } catch(e2) { ticks = {}; }
+  }
+  ticksLoaded = true; renderTodos();
+}
+
+async function saveTick(id, done){
+  const a = getAuth(); if (!a) return openUnlock();
+  saving = true; todoMsg = 'Saving…'; renderTodos();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      // always start from the latest copy so two people ticking don't overwrite each other
+      const cur = await gh(`/repos/${REPO}/contents/${STATE_PATH}?ref=main`);
+      let base = {}, sha = null;
+      if (cur.ok) { const j = await cur.json(); base = JSON.parse(b64dec(j.content) || '{}'); sha = j.sha; }
+      else if (cur.status !== 404) throw new Error(cur.status === 401 ? 'Token rejected — unlock again' : 'GitHub error ' + cur.status);
+      if (done) base[id] = {done: new Date().toISOString().slice(0,10), by: a.name}; else delete base[id];
+      const body = {message: `${done ? 'Done' : 'Reopened'}: ${id} (${a.name})`, content: b64enc(JSON.stringify(base, null, 2) + '\n'), branch: 'main'};
+      if (sha) body.sha = sha;
+      const put = await gh(`/repos/${REPO}/contents/${STATE_PATH}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+      if (put.status === 409 || put.status === 422) continue;   // someone saved at the same time: retry on fresh copy
+      if (put.status === 401 || put.status === 403) throw new Error('This token can’t write to the repo — unlock again');
+      if (!put.ok) throw new Error('GitHub error ' + put.status);
+      const pj = await put.json(); ticks = base; ticksSha = pj.content.sha;
+      saving = false; todoMsg = `Saved · everyone now sees this ${done ? 'as done' : 'as open'}`; renderTodos(); return;
+    } catch(e) { saving = false; todoMsg = '⚠ ' + e.message; if (/unlock/.test(e.message)) setAuth(null); renderTodos(); return; }
+  }
+  saving = false; todoMsg = '⚠ Couldn’t save — please try again'; renderTodos();
+}
+
+function openUnlock(){ document.getElementById('unlock').showModal(); }
+async function doUnlock(ev){
+  ev.preventDefault();
+  const name = document.getElementById('uName').value.trim(), token = document.getElementById('uToken').value.trim(), msg = document.getElementById('uMsg');
+  if (!name || !token) { msg.textContent = 'Enter your name and the token.'; return; }
+  msg.textContent = 'Checking…';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}`, {headers:{'Accept':'application/vnd.github+json', Authorization:'Bearer ' + token}, cache:'no-store'});
+    const j = r.ok ? await r.json() : null;
+    if (!j || !j.permissions || !j.permissions.push) { msg.textContent = 'That token can’t write to rr-bot-stats. Check it has Contents: Read and write on this repo.'; return; }
+    setAuth({name, token}); document.getElementById('unlock').close(); document.getElementById('uToken').value = ''; msg.textContent = '';
+    todoMsg = `Editing as ${name}`; loadTicks();
+  } catch(e) { msg.textContent = 'Couldn’t reach GitHub. Try again.'; }
+}
+function lockEditing(){ setAuth(null); todoMsg = 'Editing locked on this browser'; renderTodos(); }
+
+function renderTodos(){
+  if (!rows.length) return;
+  const last = rows.reduce((m,r) => r.date > m ? r.date : m, rows[0].date);
+  const d = {last7: rows.filter(r => r.date > shift(last, -7))};
+  if (!ticksLoaded) { document.getElementById('todoWrap').innerHTML = '<p class="note">Loading the shared to-do list…</p>'; return; }
+  const auth = getAuth();
+  const items = TODOS.map(t => {
+    const auto = t.check ? t.check(d) : null;
+    const manual = ticks[t.id] || null;
+    const done = !!manual || (auto && auto.ok === true && t.id === 'keep-search-bots');
+    return {...t, auto, manual, done};
+  });
+  const PR = {High:0, Medium:1, Low:2};
+  const areas = ['All', ...new Set(TODOS.map(t => t.area))];
+  const vis = items.filter(t => todoArea === 'All' || t.area === todoArea);
+  const open = vis.filter(t => !t.done).sort((a,b) => PR[a.pri] - PR[b.pri]);
+  const done = vis.filter(t => t.done);
+  const allOpen = items.filter(t => !t.done), hi = allOpen.filter(t => t.pri === 'High').length;
+  document.getElementById('tCount').textContent = hi || '';
+  const pctDone = Math.round((items.length - allOpen.length) / items.length * 100);
+
+  const card = t => `<div class="todo ${t.done ? 'is-done' : ''} p-${t.pri.toLowerCase()}">
+    <label class="tick" title="${auth ? 'Mark done / reopen' : 'Unlock editing to tick'}"><input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} ${saving || (t.auto && t.auto.ok === true && t.id === 'keep-search-bots' && !t.manual) ? 'disabled' : ''}><span></span></label>
+    <div class="tbody">
+      <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.manual ? `<span class="when">Done ${nice(t.manual.done)}${t.manual.by ? ' · ' + esc(t.manual.by) : ''}</span>` : ''}</div>
+      <h3>${t.title}</h3>
+      ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.auto.ok === false ? 'no' : ''}">${t.auto.ok === true ? '✓' : t.auto.ok === false ? '✕' : '…'} Data check: ${t.auto.msg}</div>` : ''}
+      <details><summary>Why &amp; how</summary><p>${t.why}</p><ul>${t.how.map(h => `<li>${h}</li>`).join('')}</ul>${t.src ? `<p class="src">Source: <a href="${t.src}" target="_blank" rel="noopener noreferrer">${t.src.replace(/^https?:\/\//,'').split('/')[0]}</a></p>` : ''}</details>
+    </div></div>`;
+
+  document.getElementById('todoWrap').innerHTML = `
+    <div class="editbar ${auth ? 'on' : ''}">
+      ${auth ? `<span>✎ Editing as <b>${esc(auth.name)}</b> — ticks save to GitHub for everyone</span><button type="button" id="lockBtn">Lock</button>`
+             : `<span>View only — ticks are shared with everyone via GitHub</span><button type="button" id="unlockBtn">Unlock editing</button>`}
+      <em>${esc(todoMsg)}</em>
+    </div>
+    <div class="tsum">
+      <div><b>${allOpen.length}</b><small>Open</small></div>
+      <div><b>${hi}</b><small>High priority open</small></div>
+      <div><b>${items.length - allOpen.length}</b><small>Done</small></div>
+      <div class="tprog"><small>Progress · ${pctDone}%</small><span><i style="width:${pctDone}%"></i></span></div>
+    </div>
+    <div class="range tfilter" role="group" aria-label="Area">${areas.map(a => `<button data-a="${a}" aria-pressed="${a === todoArea}">${a}</button>`).join('')}</div>
+    <div class="sectitle">Open · ${open.length}</div>
+    <div class="todos">${open.map(card).join('') || '<p class="note">Nothing open here.</p>'}</div>
+    <div class="sectitle" style="margin-top:22px">Done · ${done.length}</div>
+    <div class="todos">${done.map(card).join('') || '<p class="note">Tick an item when it’s finished and it moves here.</p>'}</div>
+    <p class="note">Ticks are stored in todos.json in the GitHub repo, so everyone sees the same list. Items with a “Data check” line are also verified against the latest server logs each morning — if the data says something is still broken, the line stays red even when ticked. Sources: Princeton GEO study (KDD ’24), Vercel/MERJ AI crawler study, OpenAI crawler docs, BrightLocal and Local Falcon local-AI research.</p>`;
+
+  document.querySelectorAll('#todoWrap input[type=checkbox]').forEach(cb => cb.onchange = () => {
+    if (!getAuth()) { cb.checked = !cb.checked; openUnlock(); return; }
+    saveTick(cb.dataset.id, cb.checked);
+  });
+  document.getElementById('unlockBtn')?.addEventListener('click', openUnlock);
+  document.getElementById('lockBtn')?.addEventListener('click', lockEditing);
+  document.querySelectorAll('#todoWrap .tfilter button').forEach(b => b.onclick = () => { todoArea = b.dataset.a; renderTodos(); });
 }
 
 function drawChart(days, series){
