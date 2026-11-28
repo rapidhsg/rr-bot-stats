@@ -43,18 +43,18 @@
   body { background: var(--page); color: var(--pitch-black); font-family: var(--body); font-size: 15px; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
 
   /* Brand header */
-  .brand { background: var(--rapid-red); color: var(--solar-white); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: max(16px, env(safe-area-inset-top)) 28px 16px; }
-  .brand img { height: 40px; width: auto; display: block; }
+  .brand { background: var(--rapid-red); color: var(--solar-white); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: max(8px, env(safe-area-inset-top)) 28px 8px; }
+  .brand img { height: 58px; width: auto; display: block; margin: -4px 0; }
   .brand h1 { margin: 0; font-family: var(--display); font-weight: 900; font-size: 28px; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
   .chips { margin-left: auto; display: flex; gap: 10px; align-items: stretch; }
   .chip { background: var(--flash-yellow); color: var(--pitch-black); border: 2px solid var(--pitch-black); display: flex; align-items: center; }
   .chip .cell { padding: 5px 12px; display: flex; flex-direction: column; justify-content: center; }
   .chip small { font-family: var(--display); font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
   .chip b { font-family: var(--display); font-weight: 900; font-size: 17px; line-height: 1.05; }
-  .chip.upd .cell { padding: 8px 22px 7px; min-width: 250px; }
-  .chip.upd small { font-size: 11px; }
+  .chip.upd .cell { padding: 7px 22px; flex-direction: row; align-items: baseline; gap: 14px; min-width: 520px; }
+  .chip.upd small { font-size: 12px; white-space: nowrap; }
   .chip.upd b { font-size: 24px; white-space: nowrap; }
-  .chip.upd .sub2 { font-weight: 600; letter-spacing: .04em; margin-top: 1px; }
+  .chip.upd .sub2 { font-weight: 700; letter-spacing: .05em; padding-left: 14px; border-left: 2px solid var(--pitch-black); }
 
   /* Period strip */
   .strip { background: var(--pitch-black); color: var(--solar-white); display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -138,6 +138,7 @@
 
   @media (max-width: 980px) { .tiles { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
   @media (max-width: 720px) {
+    .chip.upd .cell { min-width: 0; flex-wrap: wrap; gap: 4px 10px; }
     .brand { gap: 14px; padding-left: 16px; padding-right: 16px; }
     .chips { margin-left: 0; }
     .strip { grid-template-columns: repeat(2, 1fr); }
@@ -233,6 +234,16 @@
   .todo details summary { cursor: pointer; font-family: var(--display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--pitch-black); margin-top: 4px; }
   .todo details p, .todo details li { font-size: 13px; color: #333; max-width: 900px; }
   .todo details ul { margin: 4px 0; padding-left: 18px; }
+  .why, .evid { margin-top: 10px; padding: 10px 14px; }
+  .why { background: var(--panel); border-left: 3px solid var(--pitch-black); }
+  .evid { background: #FFFCE0; border-left: 3px solid #E8D400; }
+  .why p, .evid p { margin: 2px 0 0; font-size: 15px; color: #222; line-height: 1.55; max-width: 980px; }
+  .lab { font-family: var(--display); font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #333; }
+  .srcs { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .srcs .lab { margin-right: 4px; }
+  .srcs a { font-size: 13px; font-weight: 600; color: var(--pitch-black); text-decoration: none; border: 1.5px solid var(--pitch-black); padding: 3px 10px; background: #fff; }
+  .srcs a:hover { background: var(--flash-yellow); }
+  .todo.is-done .why, .todo.is-done .evid { opacity: .75; }
   .todo .src { color: var(--steel); font-size: 12px; }
   @media (max-width: 720px) { .tsum { grid-template-columns: 1fr 1fr 1fr; } .tprog { grid-column: 1 / -1; border-left: 0 !important; } }
   .sectitle { font-family: var(--display); font-weight: 900; font-size: 22px; text-transform: uppercase; margin: 6px 0 12px; }
@@ -243,16 +254,19 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-11-29.4';
-(function(){
+const BUILD = '2026-11-29.9';
+function checkBuild(){
   try {
-    if (sessionStorage.getItem('rrbot-reloaded') === BUILD) return;
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
       const m = t.match(/const BUILD = '([^']+)'/);
-      if (m && m[1] !== BUILD) { sessionStorage.setItem('rrbot-reloaded', m[1]); location.replace(location.pathname + '?v=' + m[1] + location.hash); }
+      if (m && m[1] !== BUILD && sessionStorage.getItem('rrbot-reloaded') !== m[1]) { sessionStorage.setItem('rrbot-reloaded', m[1]); location.replace(location.pathname + '?v=' + m[1] + location.hash); }
     }).catch(() => {});
   } catch(e) {}
-})();
+}
+checkBuild();
+// also pick up a new version while the page stays open: when the tab is shown again, and every 2 minutes
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkBuild(); });
+setInterval(checkBuild, 120000);
 </script>
 </head>
 <body>
@@ -288,7 +302,7 @@ const BUILD = '2026-11-29.4';
       <button data-r="90">90 days</button>
       <button data-r="0">All</button>
     </div>
-    <span class="hint">Fake / probe requests are filtered out of every count unless labelled.</span>
+    <span class="hint">Fake / probe requests are filtered out. Counts are minimums — pages served from the Cloudflare cache don’t reach the logs.</span>
   </div>
 
   <!-- OVERVIEW -->
@@ -387,7 +401,7 @@ const BUILD = '2026-11-29.4';
     </article>
   </section>
 
-  <p class="note" style="margin-top:14px">Counts are minimums: pages served straight from the Cloudflare cache never reach the server logs. <b>Real</b> = page returned 200/3xx. <b>Blocked</b> = server answered 401/403. <b>Not found</b> = 404/410. <b>Fake / probe</b> = requests for files no AI tool asks for (.env, .yml, .php, .git …), made by scanners pretending to be AI bots.</p>
+  
 </main>
 
 <footer>
@@ -665,91 +679,101 @@ function renderHistory(first, last){
 const TODOS = [
   {id:'unblock-claude', area:'Access', pri:'High', effort:'S', owner:'Dev',
    title:'Unblock ClaudeBot and Claude-SearchBot',
-   why:'Every real request from both bots gets a 403. robots.txt allows all bots (Yoast default), so the block is at the server or Cloudflare level, not robots.txt. Claude-SearchBot is the bot Claude uses for its search results, so while it is blocked the site can’t appear as a Claude search source.',
-   how:['Cloudways → Application → Cloudflare add-on: check “AI Crawler Blocking” and bot/WAF rules.','Check any WordPress security plugin rules for “ClaudeBot” / “Anthropic”.','After changing, watch this dashboard: the bots should switch from BLOCKED to OK within a day.'],
+   why:'Anthropic runs three separate bots: ClaudeBot (collects training data), Claude-SearchBot (indexes pages for Claude’s search answers) and Claude-User (opens a page when someone asks Claude about it). Anthropic warns that blocking Claude-SearchBot can reduce a site’s visibility in Claude’s search results. Our robots.txt is the Yoast default and allows every bot, so the block is happening at the server or Cloudflare level. The Cloudways Cloudflare add-on has an “AI Crawler Blocking” switch, which is the first thing to check.',
+   evidence:'Every real ClaudeBot and Claude-SearchBot request in the logs got a 403 (refused). Claude-User still gets through, so live Claude answers can read us, but Claude’s own search index can’t.',
+   sources:[{t:'Anthropic: about its crawlers', u:'https://support.claude.com/en/articles/8896518-about-anthropic-crawler'},{t:'Search Engine Journal: Claude bots explained', u:'https://www.searchenginejournal.com/anthropic-claude-bots-robots-txt-ai-decisions/568253/'}],
    check: d => botBlockCheck(d, ['ClaudeBot','Claude-SearchBot'])},
   {id:'keep-search-bots', area:'Access', pri:'High', effort:'S', owner:'Dev',
    title:'Keep OAI-SearchBot and PerplexityBot allowed',
-   why:'OpenAI says sites that block OAI-SearchBot are not shown in ChatGPT search answers. These two bots read the site normally today; this item stays ticked by the data as long as that holds.',
-   how:['Don’t add Disallow rules for them in robots.txt.','Re-check after any Cloudflare / security-plugin change.'],
-   src:'https://developers.openai.com/api/docs/bots',
+   why:'These are the bots that build ChatGPT’s and Perplexity’s search indexes. OpenAI’s documentation says sites that opt out of OAI-SearchBot won’t be shown in ChatGPT search answers, only as plain navigation links. Both read the site normally today. This item stays ticked automatically while that holds, and flips back to open if a future Cloudflare or plugin change starts blocking them.',
+   evidence:'OAI-SearchBot and PerplexityBot fetch hundreds of pages a month with almost no blocks.',
+   sources:[{t:'OpenAI: overview of its crawlers', u:'https://developers.openai.com/api/docs/bots'}],
    check: d => botBlockCheck(d, ['OAI-SearchBot','PerplexityBot'])},
   {id:'fix-404s', area:'Access', pri:'High', effort:'S', owner:'Dev',
    title:'Redirect the broken URLs AI bots try',
-   why:'AI tools guess common URLs. When they hit a 404 they cite nothing or another site. Seen in the logs: /contact-us/, /contact, /about, /about-us/, /commercial-roofing/, /seamless-gutter-installation/, /blog-2/, /blog/how-long-does-roof-last.',
-   how:['Add 301 redirects to the closest real page (Yoast Premium redirects or the Redirection plugin).','Use the “Broken links AI bots hit (404)” table on the Overview tab as the live list.'],
+   why:'AI assistants often guess common URLs such as /contact-us/ or /about/ when they look for details about a business. A 404 gives them nothing to read, so the answer either skips Rapid Roofing or uses another source. A 301 redirect to the closest real page turns each of these misses into a page they can read and cite.',
+   evidence:'Seen in the logs: /contact-us/, /contact, /about, /about-us/, /commercial-roofing/, /seamless-gutter-installation/, /blog-2/ and /blog/how-long-does-roof-last. The live list is in the “Broken links AI bots hit (404)” table on the Overview tab.',
+   sources:[],
    check: d => { const n = new Set(d.last7.filter(r => r.cat === 'missing' && !r.asset).map(r => r.page)).size; return n === 0 ? {ok:true, msg:'No broken URLs hit in the last 7 days'} : {ok:false, msg:`${n} broken URL${n > 1 ? 's' : ''} hit in the last 7 days`}; }},
   {id:'speed', area:'Access', pri:'Medium', effort:'M', owner:'Dev',
    title:'Make pages answer faster for bots',
-   why:'Status 499 in the logs means the bot gave up before the page loaded. AI fetchers wait a few seconds at most. Core Web Vitals are already failing in Search Console, and Varnish is off.',
-   how:['Serve cached HTML for anonymous visitors (page cache / Cloudflare edge cache for HTML).','Re-test Varnish on staging, or use a cache plugin that preserves URL parameters.','Target: under 1 s server response for the top pages in the Overview tables.'],
+   why:'AI fetchers don’t wait like a person does. If the server is slow, they give up and answer from other sites. The site already fails Core Web Vitals in Search Console, and Varnish is off, so many pages are built from scratch on every request. Fast, cached HTML helps people and bots alike.',
+   evidence:'Status 499 in the logs means the visitor closed the connection before the page arrived. When a bot gets a 499, it timed out on us.',
+   sources:[{t:'Vercel: the rise of the AI crawler', u:'https://vercel.com/blog/the-rise-of-the-ai-crawler'}],
    check: d => { const n = d.last7.filter(r => r.status === '499' && r.cat !== 'probe').length; return n <= 2 ? {ok:true, msg:`${n} bot timeouts (499) in the last 7 days`} : {ok:false, msg:`${n} bot timeouts (499) in the last 7 days`}; }},
   {id:'html-content', area:'Access', pri:'Medium', effort:'S', owner:'Dev',
    title:'Keep key content in plain HTML, not JavaScript-only',
-   why:'Studies of hundreds of millions of fetches found ChatGPT, Claude and Perplexity crawlers download JavaScript but don’t run it. Anything that only appears after JS runs (some sliders, tabs, review widgets, price calculators) is invisible to them.',
-   how:['View a page with JavaScript disabled, or run “curl” on it, and check that prices, FAQs, service areas and reviews are in the HTML.','Replace JS-only widgets on key pages with server-rendered text.'],
-   src:'https://vercel.com/blog/the-rise-of-the-ai-crawler'},
+   why:'A study of hundreds of millions of crawler requests found that ChatGPT’s, Claude’s and Perplexity’s crawlers download JavaScript files but never run them. A separate 41-day experiment found they also don’t follow links that only exist after JavaScript runs. Anything that appears only after scripts load (some Elementor sliders, tabs, review widgets, calculators) is invisible to them, while Google may still see it.',
+   evidence:'Worth checking on the pages bots read most: the home page, cost guides and financing.',
+   sources:[{t:'Vercel: the rise of the AI crawler', u:'https://vercel.com/blog/the-rise-of-the-ai-crawler'},{t:'Search Engine Land: JavaScript links invisible to AI', u:'https://searchengineland.com/javascript-links-pages-invisible-ai-search-485228'}]},
 
   {id:'bing-wmt', area:'Discovery', pri:'High', effort:'S', owner:'SEO',
    title:'Verify the site in Bing Webmaster Tools and turn on IndexNow',
-   why:'ChatGPT search gets many of its candidate pages from Bing. A page Bing hasn’t indexed is much less likely to be cited.',
-   how:['Add and verify rapidrestoreny.com in Bing Webmaster Tools (it can import from Google Search Console).','Submit sitemap_index.xml.','Enable IndexNow so new or updated posts are pushed to Bing straight away.'],
-   src:'https://searchengineland.com/how-does-chatgpt-conduct-local-searches-454894'},
+   why:'For local questions, ChatGPT has been observed running a Bing search, taking the top 20–30 results and building its answer from those. A page Bing hasn’t indexed is unlikely to be picked. Bing Webmaster Tools also reports index coverage that Google Search Console doesn’t, and IndexNow notifies Bing the moment a post is published or updated.',
+   evidence:'',
+   sources:[{t:'Search Engine Land: how ChatGPT does local search', u:'https://searchengineland.com/how-does-chatgpt-conduct-local-searches-454894'},{t:'eClincher: why a business doesn’t show in ChatGPT', u:'https://www.eclincher.com/articles/business-not-showing-in-chatgpt-google-ai-near-me'}]},
   {id:'bing-places', area:'Discovery', pri:'High', effort:'S', owner:'SEO',
    title:'Claim and complete Bing Places for all 5 locations',
-   why:'Local-SEO studies list Bing Places as a key source behind ChatGPT’s local recommendations.',
-   how:['Import from Google Business Profile, then check name, address, phone, hours, categories and photos.','Use exactly the same NAP as the site’s RoofingContractor schema.'],
-   src:'https://www.localfalcon.com/blog/chatgpt-local-search-data-sources-where-does-business-info-come-from'},
+   why:'Local-search researchers name Bing Places for Business as one of the biggest sources behind ChatGPT’s local recommendations, because ChatGPT is built on Bing search. A complete listing for each office, with the same name, address and phone as the site’s schema, makes Rapid Roofing an easy, consistent answer for “roofer near me” questions.',
+   evidence:'Rapid Roofing has five offices, each of which needs its own listing.',
+   sources:[{t:'Local Falcon: where ChatGPT gets local business info', u:'https://www.localfalcon.com/blog/chatgpt-local-search-data-sources-where-does-business-info-come-from'},{t:'Whitespark: review sites that matter for ChatGPT', u:'https://whitespark.ca/blog/want-to-rank-in-chatgpt-focus-on-these-review-sites-new-research/'}]},
   {id:'reviews', area:'Discovery', pri:'Medium', effort:'M', owner:'Marketing',
    title:'Build reviews beyond Google (Yelp, BBB, Angi, Houzz)',
-   why:'Yelp licensed its reviews and business data to OpenAI in 2026, and ChatGPT cross-checks several sources before recommending a local business.',
-   how:['Add Yelp and one more platform to the review-request flow (GHL).','Keep profiles complete and consistent with the site.'],
-   src:'https://www.webfx.com/blog/ai/yelp-chatgpt/'},
+   why:'Yelp licensed its reviews, ratings, photos and business details to OpenAI in 2026, so a strong Yelp profile can feed straight into ChatGPT’s local answers. More broadly, AI assistants cross-check several sources before recommending a local contractor. Strong reviews on more than one platform make the recommendation safer for them to give.',
+   evidence:'',
+   sources:[{t:'WebFX: what the Yelp–ChatGPT deal means', u:'https://www.webfx.com/blog/ai/yelp-chatgpt/'},{t:'Whitespark: review sites research', u:'https://whitespark.ca/blog/want-to-rank-in-chatgpt-focus-on-these-review-sites-new-research/'}]},
   {id:'mentions', area:'Discovery', pri:'Medium', effort:'L', owner:'Marketing',
    title:'Earn mentions on other local sites',
-   why:'In an 800-search BrightLocal study, 27% of ChatGPT’s local sources were mentions of the business on other sites, not the business’s own site.',
-   how:['Target “best roofers on Long Island” lists, local news, chambers of commerce and supplier/manufacturer directories.','Answer genuine roofing questions in local communities (e.g. Long Island subreddits) where it’s welcome.'],
-   src:'https://brightlocal.com/research/uncovering-chatgpt-search-sources/'},
+   why:'In BrightLocal’s study of 800 local searches in ChatGPT, 58% of the sources were business websites, 27% were mentions of the business on other sites and 15% were directories. Being named in “best roofers on Long Island” lists, local news, chambers of commerce and manufacturer directories gives AI a second, independent reason to recommend Rapid Roofing.',
+   evidence:'',
+   sources:[{t:'BrightLocal: uncovering ChatGPT search sources', u:'https://brightlocal.com/research/uncovering-chatgpt-search-sources/'}]},
 
   {id:'refresh-prices', area:'Content', pri:'High', effort:'S', owner:'SEO',
    title:'Update the “roofing shingles prices 2024” post to current prices',
-   why:'AI bots already read this post (it’s in the Overview tables), but its title and figures say 2024. AI answers about cost favour current, dated numbers.',
-   how:['Update prices and the year in the title and URL (301 the old URL).','Show “Last updated” on the page and in the Article schema dateModified.']},
+   why:'Cost is one of the most common questions people ask AI about roofing, and AI answers favour current, dated figures. A post titled “2024” looks stale next to a competitor’s 2026 guide, even if the page is good. Refreshing the numbers, the year and the “last updated” date turns a page bots already read into one they’re more likely to quote.',
+   evidence:'AI search bots and assistants already fetch /blog/roofing-shingles-prices-updated-2024/. It appears in the Overview page tables.',
+   sources:[{t:'Princeton GEO study (KDD ’24)', u:'https://arxiv.org/abs/2311.09735'}]},
   {id:'answer-first', area:'Content', pri:'High', effort:'M', owner:'SEO',
    title:'Add hard numbers, sources and expert quotes to the top-read guides',
-   why:'In the Princeton GEO study, adding quotations, statistics and cited sources raised a page’s visibility in AI answers by roughly 30–40%; keyword stuffing made it worse.',
-   how:['Start with the pages AI bots read most: roof replacement cost (Long Island), cedar shake lifespan, shingle comparisons, metal roof pros/cons.','Open each with a 2–3 sentence direct answer, then specific Long Island figures (price ranges, lifespans, permit rules).','Quote a named Rapid Roofing project advisor and cite manufacturer or code sources.'],
-   src:'https://arxiv.org/abs/2311.09735'},
+   why:'The Princeton “Generative Engine Optimization” study tested which edits get a page quoted more in AI answers. Adding quotations raised visibility by about 41%, adding statistics by about 31% and citing sources by about 28%. Keyword stuffing made it worse. In practice that means opening each guide with a direct answer, then backing it with specific Long Island numbers, a named Rapid Roofing expert and links to manufacturer or code sources.',
+   evidence:'Bots read these guides most: roof replacement cost on Long Island, cedar shake lifespan, shingle comparisons, metal roof pros and cons.',
+   sources:[{t:'Princeton GEO study (KDD ’24)', u:'https://arxiv.org/abs/2311.09735'},{t:'CXL: what the GEO research says works', u:'https://cxl.com/blog/generative-engine-optimization-geo-what-it-is-and-what-the-research-says-works/'}]},
   {id:'faq-questions', area:'Content', pri:'Medium', effort:'M', owner:'SEO',
    title:'Answer the exact questions people ask AI, on service pages',
-   why:'Assistant traffic is mostly the home page and cost/lifespan guides, which points to question-style searches.',
-   how:['Add short FAQ blocks, e.g. “How much does a roof replacement cost on Long Island?”, “Does homeowners insurance cover roof replacement in NY?”, “How long does a roof replacement take?”.','Keep FAQPage schema in sync with the visible text.']},
+   why:'People ask AI full questions, like “how much does a roof replacement cost on Long Island?”, “does homeowners insurance cover a new roof in NY?” or “how long does a roof replacement take?”. A short, direct answer to each question on the matching service page gives AI a clean passage to quote and link. FAQPage schema should match the visible text exactly.',
+   evidence:'Assistant fetches cluster on the home page and cost and lifespan guides, which points to question-style searches.',
+   sources:[{t:'Princeton GEO study (KDD ’24)', u:'https://arxiv.org/abs/2311.09735'}]},
   {id:'town-pages', area:'Content', pri:'Medium', effort:'L', owner:'SEO',
    title:'Make each town page genuinely local',
-   why:'Bots read town pages such as Wantagh and Port Jefferson. Near-duplicate town pages give AI nothing specific to cite for “roofer in [town]”.',
-   how:['Add real local projects, photos, permit notes and reviews from that town.','Link each town page from its nearest office location page.']},
+   why:'Town pages are how Rapid Roofing answers “roofer in [town]” questions. When town pages are near-copies of each other, AI has nothing specific to quote and tends to pick a directory instead. Real local projects, photos, permit notes and reviews from that town give each page something only Rapid Roofing can say.',
+   evidence:'Bots read town pages such as /roofing-services/wantagh/ and /roofing-services/port-jefferson-st.',
+   sources:[{t:'BrightLocal: ChatGPT local sources', u:'https://brightlocal.com/research/uncovering-chatgpt-search-sources/'}]},
   {id:'credentials', area:'Content', pri:'Low', effort:'S', owner:'SEO',
    title:'Show credentials clearly on author and about pages',
-   why:'Author pages are read by bots. Clear licence numbers, certifications and years of experience help AI trust and cite the source.',
-   how:['Add licence numbers, manufacturer certifications and insurance details as plain text.','Keep the Person schema on author pages matching the visible text.']},
+   why:'When AI decides which source to trust on a costly home repair, clear signs of expertise help: licence numbers, manufacturer certifications, insurance and years in business, all in plain text. These also back up the Person and RoofingContractor schema already on the site.',
+   evidence:'Author pages such as /author/joseph-elshazly/ are already read by AI bots.',
+   sources:[]},
 
   {id:'ga4-ai', area:'Measure', pri:'High', effort:'S', owner:'SEO',
    title:'Track visits that come from AI tools in GA4',
-   why:'This dashboard shows bots reading the site. GA4 shows people clicking through from AI answers, which is the outcome that matters.',
-   how:['Create a custom channel group “AI assistants” matching referrers chatgpt.com, perplexity.ai, claude.ai, copilot.microsoft.com, gemini.google.com.','Mark lead-form submits from that channel in GHL reporting.']},
+   why:'This dashboard shows bots reading the site. GA4 shows people clicking through from AI answers, which is the outcome that matters. By default GA4 splits AI visits across Referral, (not set) and its own AI Assistant channel, and Perplexity usually lands in Referral. A custom channel group that matches the source (chatgpt.com, perplexity.ai, claude.ai, gemini.google.com, copilot.microsoft.com), placed above Referral, collects them all in one place and applies to past data too.',
+   evidence:'',
+   sources:[{t:'Search Engine Journal: GA4’s AI channel undercounts', u:'https://searchenginejournal.com/ga4s-ai-assistant-channel-undercounts-your-ai-traffic-how-to-build-one-that-doesnt/580133'},{t:'Orbit Media: track AI traffic and leads in GA4', u:'https://www.orbitmedia.com/blog/track-ai-traffic-ga4/'}]},
   {id:'prompt-test', area:'Measure', pri:'Medium', effort:'S', owner:'SEO',
    title:'Run a monthly AI answer check',
-   why:'Bot visits don’t show whether Rapid Roofing is named in the answer. A fixed prompt set does.',
-   how:['Ask ChatGPT, Claude, Perplexity and Gemini the same 10 questions monthly (e.g. “best roofing company in Suffolk County”, “roof replacement cost Long Island”).','Log whether Rapid Roofing is mentioned or linked, and which competitors are.']},
+   why:'Bot visits show that AI is reading the site, but not whether Rapid Roofing is named in the answer. Asking ChatGPT, Claude, Perplexity and Gemini the same 10 questions each month, and noting whether Rapid Roofing or a competitor is mentioned or linked, is the simplest way to see if the changes on this list are paying off.',
+   evidence:'',
+   sources:[]},
   {id:'ip-verify', area:'Measure', pri:'Low', effort:'M', owner:'Dev',
    title:'Verify bots by IP for exact counts',
-   why:'Some scanners fake AI bot names on real pages too. OpenAI and Perplexity publish their bots’ IP ranges.',
-   how:['Store the IP in hits.tsv and check against openai.com/searchbot.json, gptbot.json, chatgpt-user.json and Perplexity’s lists.'],
-   src:'https://developers.openai.com/api/docs/bots'},
+   why:'Scanners pretend to be AI bots. The dashboard filters out their obvious probes, but a fake bot that loads real pages would still be counted. OpenAI and Anthropic publish the IP addresses their bots use, so storing the IP with each hit and checking it would make every count exact.',
+   evidence:'About 15% of requests using AI bot names in the first 30 days were fake.',
+   sources:[{t:'OpenAI: crawler IP ranges', u:'https://developers.openai.com/api/docs/bots'},{t:'Anthropic: crawler IPs', u:'https://support.claude.com/en/articles/8896518'}]},
   {id:'llms-txt', area:'Measure', pri:'Low', effort:'S', owner:'Dev',
    title:'Optional: add an llms.txt file',
-   why:'A proposed standard listing a site’s key pages for AI tools. No major AI company has confirmed using it, so treat it as cheap and optional.',
-   how:['Yoast can generate one (Settings → llms.txt) if available in your version.']}
+   why:'llms.txt is a proposed file that lists a site’s most important pages for AI tools. None of the major AI companies has confirmed that it uses it, so it won’t move the needle on its own. It’s cheap to add and harmless if a tool starts reading it.',
+   evidence:'',
+   sources:[]}
 ];
 
 function botBlockCheck(d, bots){
@@ -813,7 +837,9 @@ function renderTodos(){
       <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.manual ? `<span class="when">Done ${nice(t.manual)}</span>` : ''}</div>
       <h3>${t.title}</h3>
       ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.auto.ok === false ? 'no' : ''}"><b>${t.auto.ok === true ? 'Passing' : t.auto.ok === false ? 'Not fixed' : 'Pending'}</b> · ${t.auto.msg}</div>` : ''}
-      <details><summary>Why &amp; how</summary><p>${t.why}</p><ul>${t.how.map(h => `<li>${h}</li>`).join('')}</ul>${t.src ? `<p class="src">Source: <a href="${t.src}" target="_blank" rel="noopener noreferrer">${t.src.replace(/^https?:\/\//,'').split('/')[0]}</a></p>` : ''}</details>
+      <div class="why"><span class="lab">Why it matters</span><p>${t.why}</p></div>
+      ${t.evidence ? `<div class="evid"><span class="lab">On our site</span><p>${t.evidence}</p></div>` : ''}
+      ${t.sources && t.sources.length ? `<div class="srcs"><span class="lab">Sources</span>${t.sources.map(x => `<a href="${x.u}" target="_blank" rel="noopener noreferrer">${x.t} ↗</a>`).join('')}</div>` : ''}
     </div></div>`;
 
   document.getElementById('todoWrap').innerHTML = `
@@ -829,7 +855,7 @@ function renderTodos(){
     <div class="todos">${open.map(card).join('') || '<p class="note">Nothing open here.</p>'}</div>
     <div class="sectitle" style="margin-top:22px">Done · ${done.length}</div>
     <div class="todos">${done.map(card).join('') || '<p class="note">Tick an item when it’s finished and it moves here.</p>'}</div>
-    <p class="note">Ticks are shared — everyone who opens this page sees the same list. Items with a “Data check” line are also verified against the latest server logs each morning — if the data says something is still broken, the line stays red even when ticked. Sources: Princeton GEO study (KDD ’24), Vercel/MERJ AI crawler study, OpenAI crawler docs, BrightLocal and Local Falcon local-AI research.</p>`;
+`;
 
   document.querySelectorAll('#todoWrap input[type=checkbox]').forEach(cb => cb.onchange = () => saveTick(cb.dataset.id, cb.checked));
   document.querySelectorAll('#todoWrap .tfilter button').forEach(b => b.onclick = () => { todoArea = b.dataset.a; renderTodos(); });
