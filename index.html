@@ -4,166 +4,277 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>AI bot visits – rapidrestoreny.com</title>
+<title>AI Bot Board | Rapid Roofing</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#FF0000">
 <style>
-.viz-root{
-  color-scheme:light;
-  --bg:#f6f6f4; --surface-1:#ffffff; --border:#e4e4e0; --grid:#ececea;
-  --text-primary:#191919; --text-secondary:#666666;
-  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894;
-  --bad:#c62828;
-}
-@media (prefers-color-scheme:dark){
-  :root:where(:not([data-theme="light"])) .viz-root{
-    color-scheme:dark;
-    --bg:#111111; --surface-1:#191919; --border:#2c2c2c; --grid:#262626;
-    --text-primary:#efefef; --text-secondary:#9c9c9c;
-    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888;
-    --bad:#ef6b6b;
+  @font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url("https://rapidhsg.github.io/dashboards/rep-board/assets/fonts/barlow-condensed-600.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url("https://rapidhsg.github.io/dashboards/rep-board/assets/fonts/barlow-condensed-800.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 900; font-display: swap; src: url("https://rapidhsg.github.io/dashboards/rep-board/assets/fonts/barlow-condensed-900.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap; src: url("https://rapidhsg.github.io/dashboards/rep-board/assets/fonts/inter-var.woff2") format("woff2"); }
+
+  /* Rapid Roofing Design System V2 tokens */
+  :root {
+    --rapid-red: #FF0000;
+    --pitch-black: #000000;
+    --flash-yellow: #FFFF00;
+    --solar-white: #FFFFFF;
+    --page: #F4F2F0;
+    --rule: #E3E1DE;
+    --steel: #777777;
+    --zero: #B8B5B1;
+    --success: #12A148;
+    --success-ink: #0B7A33;
+    --success-tint: #EAF6EE;
+    --block-ink: #C40000;
+    --block-tint: #FFECEC;
+    /* chart series (validated: CVD ΔE ≥ 14.9 all-pairs) */
+    --s-chatgpt: #257DE0;
+    --s-claude: #E60000;
+    --s-perplexity: #00B894;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
   }
-}
-*{box-sizing:border-box}
-body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.viz-root{background:var(--bg);color:var(--text-primary);min-height:100vh;padding:28px 20px 48px}
-.wrap{max-width:1080px;margin:0 auto}
-h1{font-size:22px;margin:0 0 4px}
-h2{font-size:15px;margin:0 0 12px}
-.sub{color:var(--text-secondary);margin:0 0 20px}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
-.bar button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
-.bar button[aria-pressed="true"]{border-color:var(--text-primary);font-weight:600}
-.bar .meta{margin-left:auto;color:var(--text-secondary);font-size:13px}
-.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
-.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
-.tile .k{color:var(--text-secondary);font-size:13px;display:flex;align-items:center;gap:6px}
-.tile .v{font-size:28px;font-weight:650;margin-top:2px}
-.tile .d{color:var(--text-secondary);font-size:12px}
-.sw{display:inline-block;width:10px;height:10px;border-radius:3px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--text-secondary);font-size:13px;margin-bottom:8px}
-.legend span{display:flex;align-items:center;gap:6px}
-#chart{position:relative}
-#chart svg{display:block;width:100%;height:auto}
-.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap}
-.tip b{display:block;margin-bottom:4px}
-.tip div{display:flex;align-items:center;gap:6px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid)}
-th{color:var(--text-secondary);font-weight:500}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-td.path{word-break:break-all}
-.grp td{color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding-top:14px}
-.bad{color:var(--bad);font-weight:600}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:820px){.two{grid-template-columns:1fr}}
-.note{color:var(--text-secondary);font-size:12px;margin-top:8px}
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--page); color: var(--pitch-black); font-family: var(--body); font-size: 14px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Brand header */
+  .brand { background: var(--rapid-red); color: var(--solar-white); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: max(16px, env(safe-area-inset-top)) 28px 16px; }
+  .brand img { height: 40px; width: auto; display: block; }
+  .brand h1 { margin: 0; font-family: var(--display); font-weight: 900; font-size: 28px; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+  .chips { margin-left: auto; display: flex; gap: 10px; align-items: stretch; }
+  .chip { background: var(--flash-yellow); color: var(--pitch-black); border: 2px solid var(--pitch-black); display: flex; align-items: center; }
+  .chip .cell { padding: 5px 12px; display: flex; flex-direction: column; justify-content: center; }
+  .chip small { font-family: var(--display); font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+  .chip b { font-family: var(--display); font-weight: 900; font-size: 17px; line-height: 1.05; }
+
+  /* Period strip */
+  .strip { background: var(--pitch-black); color: var(--solar-white); display: grid; grid-template-columns: repeat(4, 1fr); }
+  .strip div { text-align: center; padding: 9px 8px; border-left: 1px solid #333; }
+  .strip div:first-child { border-left: 0; }
+  .strip small { display: block; font-family: var(--display); font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: #BDBDBD; }
+  .strip b { font-family: var(--display); font-weight: 800; font-size: 18px; text-transform: uppercase; }
+  .strip b.up { color: #5BE38A; } .strip b.down { color: var(--flash-yellow); }
+
+  main { flex: 1; padding: 20px 28px 28px; max-width: 1280px; width: 100%; margin: 0 auto; }
+  .intro { margin: 0 0 16px; color: #333; max-width: 820px; }
+  .intro strong { font-family: var(--display); font-weight: 800; font-size: 18px; text-transform: uppercase; letter-spacing: .01em; color: var(--pitch-black); }
+
+  /* Range toggle */
+  .range { display: inline-flex; border: 2px solid var(--pitch-black); margin-bottom: 18px; background: var(--solar-white); }
+  .range button { font-family: var(--display); font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; padding: 7px 16px; border: 0; border-left: 2px solid var(--pitch-black); background: transparent; color: var(--pitch-black); cursor: pointer; }
+  .range button:first-child { border-left: 0; }
+  .range button:hover { background: #FFFFB3; }
+  .range button[aria-pressed="true"] { background: var(--pitch-black); color: var(--flash-yellow); }
+
+  /* Tiles */
+  .tiles { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--solar-white); outline: 1px solid var(--rule); padding: 14px 18px 16px; position: relative; }
+  .tile.hero { background: var(--pitch-black); color: var(--solar-white); outline: 0; box-shadow: inset 0 -4px 0 var(--flash-yellow); }
+  .tile .k { font-family: var(--display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--steel); display: flex; align-items: center; gap: 7px; }
+  .tile.hero .k { color: #BDBDBD; }
+  .tile .v { font-family: var(--display); font-weight: 900; font-size: 52px; line-height: 1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .tile.hero .v { color: var(--flash-yellow); font-size: 60px; }
+  .tile .d { font-size: 12px; color: var(--steel); margin-top: 6px; min-height: 18px; }
+  .tile.hero .d { color: #BDBDBD; }
+  .delta { font-family: var(--display); font-weight: 800; font-size: 13px; padding: 1px 6px; margin-right: 4px; letter-spacing: .03em; }
+  .delta.up { background: var(--success-tint); color: var(--success-ink); }
+  .delta.down { background: var(--block-tint); color: var(--block-ink); }
+  .tile.hero .delta.up { background: #0B3D1C; color: #5BE38A; }
+  .tile.hero .delta.down { background: #3D0B0B; color: #FF8A8A; }
+  .sw { display: inline-block; width: 12px; height: 12px; flex: none; }
+  .share { height: 6px; background: var(--rule); margin-top: 10px; display: flex; }
+  .share span { display: block; height: 100%; }
+
+  /* Panels */
+  .panel { background: var(--solar-white); outline: 1px solid var(--rule); margin-bottom: 16px; }
+  .panel h2 { margin: 0; background: var(--pitch-black); color: var(--solar-white); font-family: var(--display); font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: .02em; padding: 11px 16px; display: flex; align-items: center; gap: 12px; }
+  .panel h2 small { margin-left: auto; font-size: 11px; color: #BDBDBD; letter-spacing: .1em; }
+  .panel .body { padding: 14px 16px 16px; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
+  .legend span { display: flex; align-items: center; gap: 7px; }
+  #chart { position: relative; }
+  #chart svg { display: block; width: 100%; height: auto; }
+  .tip { position: absolute; pointer-events: none; background: var(--pitch-black); color: var(--solar-white); padding: 8px 11px; font-size: 12px; display: none; white-space: nowrap; border-left: 3px solid var(--flash-yellow); z-index: 2; }
+  .tip b { display: block; font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; margin-bottom: 3px; color: var(--flash-yellow); }
+  .tip div { display: flex; align-items: center; gap: 6px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--rule); }
+  th { font-family: var(--display); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--steel); background: #FAF9F7; }
+  th:first-child, td:first-child { text-align: left; }
+  td.n { font-family: var(--display); font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+  td.n.zero { color: var(--zero); }
+  td.bot b { font-family: var(--display); font-weight: 800; font-size: 17px; text-transform: uppercase; }
+  td.bot small { display: block; color: var(--steel); font-size: 12px; }
+  tr.grp td { background: var(--pitch-black); color: var(--flash-yellow); font-family: var(--display); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; padding: 6px 14px; border-bottom: 0; }
+  td.blocked { background: var(--block-tint); box-shadow: inset 3px 0 0 var(--rapid-red); }
+  td.blocked .n, td.n.blocked { color: var(--block-ink); }
+  .tag { display: inline-block; font-family: var(--display); font-weight: 800; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 6px; vertical-align: 2px; margin-left: 6px; }
+  .tag.block { background: var(--rapid-red); color: var(--solar-white); }
+  .tag.ok { background: var(--success-ink); color: var(--solar-white); }
+  td.seen { font-size: 12px; color: var(--steel); white-space: nowrap; }
+  td.path { font-size: 13px; word-break: break-all; }
+  td.path a { color: var(--pitch-black); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  td.path a:hover { border-bottom-color: var(--rapid-red); }
+  tr.top1 td { background: linear-gradient(90deg, var(--success-tint), #F6FBF8); }
+  tr.top1 td:first-child { box-shadow: inset 3px 0 0 var(--success); }
+  .mini { display: inline-flex; height: 8px; width: 90px; background: var(--rule); vertical-align: middle; }
+  .mini span { height: 100%; display: block; }
+  .note { color: var(--steel); font-size: 12px; margin: 4px 0 0; }
+
+  footer { background: var(--pitch-black); color: var(--solar-white); border-top: 3px solid var(--flash-yellow); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: 10px 28px max(10px, env(safe-area-inset-bottom)); font-family: var(--display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  footer small { color: #9A9A9A; font-size: 10px; letter-spacing: .1em; margin-right: 8px; }
+  footer img { height: 22px; margin-left: auto; display: block; }
+
+  @media (max-width: 980px) { .tiles { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .brand { gap: 14px; padding-left: 16px; padding-right: 16px; }
+    .chips { margin-left: 0; }
+    .strip { grid-template-columns: repeat(2, 1fr); }
+    main { padding: 14px 12px; }
+    .tile .v { font-size: 42px; } .tile.hero .v { font-size: 48px; }
+  }
 </style>
 </head>
 <body>
-<div class="viz-root">
-<div class="wrap">
-  <h1>AI bot visits – rapidrestoreny.com</h1>
-  <p class="sub">How often AI assistants fetch pages because a user asked them something, plus AI search and training crawlers. Source: server access logs, updated daily.</p>
+<header class="brand">
+  <img src="assets/rr-logo-white.svg" alt="Rapid Roofing">
+  <h1>AI Bot Board</h1>
+  <div class="chips">
+    <div class="chip"><div class="cell"><small>Server logs through</small><b id="asof">—</b></div></div>
+  </div>
+</header>
 
-  <div class="bar" role="group" aria-label="Date range">
+<div class="strip">
+  <div><small>Range</small><b id="sRange">—</b></div>
+  <div><small>AI assistant fetches</small><b id="sTotal">—</b></div>
+  <div><small>Per day (avg)</small><b id="sAvg">—</b></div>
+  <div><small>vs previous period</small><b id="sDelta">—</b></div>
+</div>
+
+<main>
+  <p class="intro"><strong>How often AI tools visit the site.</strong> Mainly ChatGPT, Claude and Perplexity fetching a page because someone asked them a question, plus their search and training crawlers. Data from the server access logs, updated daily.</p>
+
+  <div class="range" role="group" aria-label="Date range">
     <button data-r="7">7 days</button>
     <button data-r="30" aria-pressed="true">30 days</button>
     <button data-r="90">90 days</button>
     <button data-r="0">All</button>
-    <span class="meta" id="meta">Loading…</span>
   </div>
 
   <div class="tiles" id="tiles"></div>
 
-  <div class="card">
-    <h2>User-triggered AI assistant fetches per day</h2>
-    <div class="legend" id="legend"></div>
-    <div id="chart"><div class="tip" id="tip"></div></div>
-  </div>
+  <section class="panel">
+    <h2>User-triggered AI fetches per day <small id="chartSub"></small></h2>
+    <div class="body">
+      <div class="legend" id="legend"></div>
+      <div id="chart"><div class="tip" id="tip"></div></div>
+    </div>
+  </section>
 
   <div class="two">
-    <div class="card">
+    <section class="panel">
       <h2>All AI bots</h2>
       <table id="bots"></table>
-      <p class="note">“Blocked” = server answered 403, so the bot couldn’t read the page.</p>
-    </div>
-    <div class="card">
-      <h2>Top pages fetched by AI assistants</h2>
+    </section>
+    <section class="panel">
+      <h2>Top pages AI assistants fetched</h2>
       <table id="pages"></table>
-    </div>
+    </section>
   </div>
 
-  <p class="note">Counts are minimums: pages served straight from the Cloudflare cache never reach the server logs. Images, CSS/JS, robots.txt and sitemaps are excluded from the page list.</p>
-</div>
-</div>
+  <p class="note">Counts are minimums: pages served straight from the Cloudflare cache never reach the server logs. “Blocked” = the server answered 403, so the bot couldn’t read the page. Images, CSS/JS, robots.txt and sitemaps are left out of the page list.</p>
+</main>
+
+<footer>
+  <span><small>Refreshed</small><span id="refreshed">—</span></span>
+  <span>Rapid Roofing · RHSG · Long Island, NY</span>
+  <img src="assets/rr-icon-white.svg" alt="">
+</footer>
 
 <script>
+const SITE = 'https://www.rapidrestoreny.com';
 const GROUPS = [
-  {name:'AI assistants (user asked)', bots:['ChatGPT-User','Claude-User','Perplexity-User']},
+  {name:'AI assistants · user asked', bots:['ChatGPT-User','Claude-User','Perplexity-User']},
   {name:'AI search indexers', bots:['OAI-SearchBot','Claude-SearchBot','PerplexityBot']},
   {name:'AI training crawlers', bots:['GPTBot','ClaudeBot']}
 ];
 const ASSIST = GROUPS[0].bots;
-const COLORS = {'ChatGPT-User':'var(--series-1)','Claude-User':'var(--series-2)','Perplexity-User':'var(--series-3)'};
+const COLORS = {'ChatGPT-User':'var(--s-chatgpt)','Claude-User':'var(--s-claude)','Perplexity-User':'var(--s-perplexity)'};
 const LABEL = {'ChatGPT-User':'ChatGPT','Claude-User':'Claude','Perplexity-User':'Perplexity'};
-const ASSET = /\.(jpe?g|png|gif|webp|svg|ico|css|js|woff2?|ttf|xml|txt|json|map)(\?|$)/i;
+const OWNER = {'ChatGPT-User':'OpenAI','OAI-SearchBot':'OpenAI','GPTBot':'OpenAI','Claude-User':'Anthropic','Claude-SearchBot':'Anthropic','ClaudeBot':'Anthropic','Perplexity-User':'Perplexity','PerplexityBot':'Perplexity'};
+const ASSET = /\.(jpe?g|png|gif|webp|avif|svg|ico|css|js|woff2?|ttf|xml|txt|json|map|pdf)(\?|$)|^\/(wp-json|wp-admin|wp-includes|feed)\b/i;
 let rows = [], range = 30;
 
 const fmt = n => n.toLocaleString('en-US');
-const dayList = (a,b) => { const out=[]; for(let d=new Date(a+'T00:00:00Z'); d<=new Date(b+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+1)) out.push(d.toISOString().slice(0,10)); return out; };
+const dayList = (a,b) => { const out=[]; for (let d=new Date(a+'T00:00:00Z'); d<=new Date(b+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+1)) out.push(d.toISOString().slice(0,10)); return out; };
 const shift = (d,n) => { const x=new Date(d+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); };
+const nice = d => new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const deltaHtml = (v,p) => { if (p == null) return ''; const d = v - p, pct = p ? Math.round(d / p * 100) : null; return `<span class="delta ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${fmt(Math.abs(d))}${pct != null ? ` · ${Math.abs(pct)}%` : ''}</span>`; };
 
-fetch('hits.tsv?v=' + Date.now()).then(r => r.text()).then(t => {
+fetch('hits.tsv?v=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
   rows = t.trim().split('\n').map(l => l.split('\t')).filter(r => r.length >= 4 && /^\d{4}-\d\d-\d\d$/.test(r[0]))
           .map(([date,bot,status,path]) => ({date,bot,status,path}));
   render();
-}).catch(() => document.getElementById('meta').textContent = 'Could not load data');
+}).catch(() => { document.getElementById('asof').textContent = 'No data'; });
 
-document.querySelectorAll('.bar button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.bar button').forEach(x => x.setAttribute('aria-pressed', x === b));
+document.querySelectorAll('.range button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.range button').forEach(x => x.setAttribute('aria-pressed', x === b));
   range = +b.dataset.r; render();
 });
 
 function render(){
   if (!rows.length) return;
   const first = rows[0].date, last = rows.reduce((m,r) => r.date > m ? r.date : m, first);
-  const start = range ? (shift(last, -(range-1)) > first ? shift(last, -(range-1)) : first) : first;
+  const start = range && shift(last, -(range-1)) > first ? shift(last, -(range-1)) : first;
   const days = dayList(start, last);
   const inR = rows.filter(r => r.date >= start && r.date <= last);
   const prevStart = shift(start, -days.length), prevEnd = shift(start, -1);
-  const prev = rows.filter(r => r.date >= prevStart && r.date <= prevEnd);
   const hasPrev = range && prevStart >= first;
-  document.getElementById('meta').textContent = `${start} → ${last} · data since ${first}`;
+  const prev = hasPrev ? rows.filter(r => r.date >= prevStart && r.date <= prevEnd) : [];
+  const cnt = (arr,bots) => arr.filter(r => bots.includes(r.bot)).length;
+
+  const total = cnt(inR, ASSIST), ptotal = hasPrev ? cnt(prev, ASSIST) : null;
+  document.getElementById('asof').textContent = nice(last);
+  document.getElementById('refreshed').textContent = nice(last) + ', ' + last.slice(0,4);
+  document.getElementById('sRange').textContent = `${nice(start)} – ${nice(last)}`;
+  document.getElementById('sTotal').textContent = fmt(total);
+  document.getElementById('sAvg').textContent = (total / days.length).toFixed(1);
+  const sd = document.getElementById('sDelta');
+  if (hasPrev) { const d = total - ptotal; sd.textContent = `${d >= 0 ? '▲ +' : '▼ '}${fmt(d)}`; sd.className = d >= 0 ? 'up' : 'down'; }
+  else { sd.textContent = 'Not enough history'; sd.className = ''; }
 
   // tiles
-  const cnt = (arr,bots) => arr.filter(r => bots.includes(r.bot)).length;
-  const tile = (k, v, p, sw) => {
-    let d = '';
-    if (hasPrev) { const diff = v - p; d = `${diff >= 0 ? '+' : ''}${fmt(diff)} vs previous ${days.length} days`; }
-    return `<div class="tile"><div class="k">${sw ? `<span class="sw" style="background:${sw}"></span>` : ''}${k}</div><div class="v">${fmt(v)}</div><div class="d">${d}&nbsp;</div></div>`;
-  };
-  let h = tile('AI assistant fetches (total)', cnt(inR, ASSIST), cnt(prev, ASSIST));
-  ASSIST.forEach(b => h += tile(LABEL[b], cnt(inR,[b]), cnt(prev,[b]), COLORS[b]));
+  let h = `<div class="tile hero"><div class="k">AI assistant fetches</div><div class="v">${fmt(total)}</div><div class="d">${deltaHtml(total, ptotal)}${hasPrev ? `vs previous ${days.length} days` : `since ${nice(first)}`}</div>
+    <div class="share">${ASSIST.map(b => `<span style="width:${total ? cnt(inR,[b]) / total * 100 : 0}%;background:${COLORS[b]}"></span>`).join('')}</div></div>`;
+  ASSIST.forEach(b => {
+    const v = cnt(inR,[b]), p = hasPrev ? cnt(prev,[b]) : null;
+    h += `<div class="tile"><div class="k"><span class="sw" style="background:${COLORS[b]}"></span>${LABEL[b]}</div><div class="v">${fmt(v)}</div><div class="d">${deltaHtml(v,p)}${total ? Math.round(v / total * 100) + '% of assistant fetches' : ''}</div></div>`;
+  });
   document.getElementById('tiles').innerHTML = h;
 
-  // legend
-  document.getElementById('legend').innerHTML = ASSIST.map(b => `<span><span class="sw" style="background:${COLORS[b]}"></span>${LABEL[b]} (${b})</span>`).join('');
-
-  // chart
-  const series = ASSIST.map(b => ({b, v: days.map(d => inR.filter(r => r.bot === b && r.date === d).length)}));
-  drawChart(days, series);
+  document.getElementById('legend').innerHTML = ASSIST.map(b => `<span><span class="sw" style="background:${COLORS[b]}"></span>${LABEL[b]}</span>`).join('');
+  document.getElementById('chartSub').textContent = `${nice(start)} – ${nice(last)}`;
+  drawChart(days, ASSIST.map(b => ({b, v: days.map(d => inR.filter(r => r.bot === b && r.date === d).length)})));
 
   // bots table
-  let bt = '<tr><th>Bot</th><th class="n">Requests</th><th class="n">Blocked</th><th class="n">Last seen</th></tr>';
+  let bt = '<tr><th>Bot</th><th>Requests</th><th>Blocked</th><th>Last seen</th></tr>';
   GROUPS.forEach(g => {
     bt += `<tr class="grp"><td colspan="4">${g.name}</td></tr>`;
     g.bots.forEach(b => {
-      const all = inR.filter(r => r.bot === b);
-      const blocked = all.filter(r => r.status === '403').length;
-      const seen = rows.filter(r => r.bot === b).reduce((m,r) => r.date > m ? r.date : m, '') || '—';
+      const all = inR.filter(r => r.bot === b), blocked = all.filter(r => r.status === '403').length;
+      const seen = rows.filter(r => r.bot === b).reduce((m,r) => r.date > m ? r.date : m, '');
       const pct = all.length ? Math.round(blocked / all.length * 100) : 0;
-      bt += `<tr><td>${b}</td><td class="n">${fmt(all.length)}</td><td class="n${pct >= 50 ? ' bad' : ''}">${blocked ? `${fmt(blocked)} (${pct}%)` : '0'}</td><td class="n">${seen}</td></tr>`;
+      const tag = !all.length ? '' : pct >= 50 ? '<span class="tag block">Blocked</span>' : '<span class="tag ok">OK</span>';
+      bt += `<tr><td class="bot"><b>${b}</b>${tag}<small>${OWNER[b]}</small></td><td class="n${all.length ? '' : ' zero'}">${fmt(all.length)}</td>
+        <td class="n ${blocked ? 'blocked' : 'zero'}">${blocked ? `${fmt(blocked)} <small style="font-size:12px">(${pct}%)</small>` : '0'}</td>
+        <td class="seen">${seen ? nice(seen) : '—'}</td></tr>`;
     });
   });
   document.getElementById('bots').innerHTML = bt;
@@ -175,49 +286,56 @@ function render(){
     pages[p] = pages[p] || {t:0}; pages[p].t++; pages[p][r.bot] = (pages[p][r.bot] || 0) + 1;
   });
   const top = Object.entries(pages).sort((a,b) => b[1].t - a[1].t).slice(0, 20);
-  let pt = `<tr><th>Page</th>${ASSIST.map(b => `<th class="n">${LABEL[b]}</th>`).join('')}<th class="n">Total</th></tr>`;
-  top.forEach(([p,c]) => pt += `<tr><td class="path">${esc(p)}</td>${ASSIST.map(b => `<td class="n">${c[b] || ''}</td>`).join('')}<td class="n"><b>${c.t}</b></td></tr>`);
-  if (!top.length) pt += '<tr><td colspan="5">No assistant fetches in this range.</td></tr>';
+  const maxT = top.length ? top[0][1].t : 1;
+  let pt = `<tr><th>Page</th><th>Split</th><th>Fetches</th></tr>`;
+  top.forEach(([p,c], i) => pt += `<tr class="${i === 0 ? 'top1' : ''}"><td class="path"><a href="${SITE}${esc(p)}" target="_blank" rel="noopener">${esc(p)}</a></td>
+    <td><span class="mini" title="${ASSIST.map(b => `${LABEL[b]}: ${c[b] || 0}`).join(' · ')}" style="width:${Math.max(18, c.t / maxT * 110)}px">${ASSIST.map(b => `<span style="width:${(c[b] || 0) / c.t * 100}%;background:${COLORS[b]}"></span>`).join('')}</span></td>
+    <td class="n">${c.t}</td></tr>`);
+  if (!top.length) pt += '<tr><td colspan="3">No assistant fetches in this range.</td></tr>';
   document.getElementById('pages').innerHTML = pt;
 }
 
 function drawChart(days, series){
-  const W = 1000, H = 300, m = {t:12, r:96, b:28, l:40};
+  const W = 1000, H = 300, m = {t:14, r:92, b:30, l:40};
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const max = Math.max(4, ...series.flatMap(s => s.v));
-  const step = Math.pow(10, Math.floor(Math.log10(max))) * (max / Math.pow(10, Math.floor(Math.log10(max))) > 5 ? 2 : 1) / (max < 10 ? 2 : 1);
+  const steps = [1,2,5,10,20,25,50,100,200,500];
+  const step = steps.find(s => max / s <= 5) || 1000;
   const top = Math.ceil(max / step) * step;
   const x = i => m.l + (days.length === 1 ? iw / 2 : i * iw / (days.length - 1));
   const y = v => m.t + ih - v / top * ih;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily AI assistant fetches">`;
-  for (let v = 0; v <= top; v += step) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${v}</text>`;
+  for (let v = 0; v <= top; v += step) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#ECEAE7' : '#000'}" stroke-width="${v ? 1 : 1.5}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" fill="#777">${v}</text>`;
   const every = Math.ceil(days.length / 8);
-  days.forEach((d,i) => { if (i % every === 0 || (i === days.length - 1 && i % every > every / 2)) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${d.slice(5)}</text>`; });
+  days.forEach((d,i) => { if (i % every === 0 || (i === days.length - 1 && i % every > every / 2)) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="12" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" fill="#777">${nice(d).toUpperCase()}</text>`; });
   series.forEach(se => {
-    s += `<polyline fill="none" stroke="${COLORS[se.b]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${se.v.map((v,i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
+    s += `<polyline fill="none" stroke="${COLORS[se.b]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${se.v.map((v,i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
+    const li = se.v.length - 1;
+    s += `<circle cx="${x(li)}" cy="${y(se.v[li])}" r="4.5" fill="${COLORS[se.b]}" stroke="#fff" stroke-width="2"/>`;
   });
-  // direct labels at line ends, nudged apart
   const ends = series.map(se => ({b: se.b, y: y(se.v[se.v.length - 1])})).sort((a,b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i-1].y < 14) ends[i].y = ends[i-1].y + 14;
-  ends.forEach(e => s += `<text x="${W - m.r + 8}" y="${e.y + 4}" font-size="12" fill="var(--text-primary)">${LABEL[e.b]}</text>`);
-  s += `<line id="xh" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i-1].y < 16) ends[i].y = ends[i-1].y + 16;
+  ends.forEach(e => s += `<text x="${W - m.r + 10}" y="${e.y + 5}" font-size="15" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" fill="#000">${LABEL[e.b].toUpperCase()}</text>`);
+  s += `<line id="xh" y1="${m.t}" y2="${m.t + ih}" stroke="#000" stroke-dasharray="3 3" visibility="hidden"/><g id="dots"></g>`;
   s += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="hit"/></svg>`;
   const box = document.getElementById('chart');
   box.querySelector('svg')?.remove();
   box.insertAdjacentHTML('beforeend', s);
-  const svg = box.querySelector('svg'), tip = document.getElementById('tip'), xh = svg.querySelector('#xh');
+  const svg = box.querySelector('svg'), tip = document.getElementById('tip'), xh = svg.querySelector('#xh'), dots = svg.querySelector('#dots');
   svg.querySelector('#hit').addEventListener('mousemove', e => {
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const p = pt.matrixTransform(svg.getScreenCTM().inverse());
     const i = Math.max(0, Math.min(days.length - 1, Math.round((p.x - m.l) / (iw / Math.max(1, days.length - 1)))));
     xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
-    tip.innerHTML = `<b>${days[i]}</b>` + series.map(se => `<div><span class="sw" style="background:${COLORS[se.b]}"></span>${LABEL[se.b]}: ${se.v[i]}</div>`).join('');
+    dots.innerHTML = series.map(se => `<circle cx="${x(i)}" cy="${y(se.v[i])}" r="5" fill="${COLORS[se.b]}" stroke="#fff" stroke-width="2"/>`).join('');
+    const sum = series.reduce((a,se) => a + se.v[i], 0);
+    tip.innerHTML = `<b>${nice(days[i])} · ${sum} total</b>` + series.map(se => `<div><span class="sw" style="background:${COLORS[se.b]}"></span>${LABEL[se.b]}: ${se.v[i]}</div>`).join('');
     tip.style.display = 'block';
-    const r = box.getBoundingClientRect(), left = e.clientX - r.left + 14;
-    tip.style.left = Math.min(left, r.width - tip.offsetWidth - 4) + 'px';
-    tip.style.top = (e.clientY - r.top - 10) + 'px';
+    const r = box.getBoundingClientRect(), left = e.clientX - r.left + 16;
+    tip.style.left = (left + tip.offsetWidth > r.width ? e.clientX - r.left - tip.offsetWidth - 16 : left) + 'px';
+    tip.style.top = Math.max(0, e.clientY - r.top - 20) + 'px';
   });
-  svg.querySelector('#hit').addEventListener('mouseleave', () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); });
+  svg.querySelector('#hit').addEventListener('mouseleave', () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); dots.innerHTML = ''; });
 }
 </script>
 </body>
