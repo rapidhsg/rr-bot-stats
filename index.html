@@ -155,6 +155,17 @@
   .view[hidden] { display: none; }
   .toolbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
   .toolbar .range { margin-bottom: 0; }
+  .dates { display: inline-flex; gap: 0; border: 2px solid var(--pitch-black); background: var(--solar-white); }
+  .dates label { display: flex; align-items: center; gap: 8px; padding: 0 10px; font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
+  .dates label + label { border-left: 2px solid var(--pitch-black); }
+  .dates input { font: 600 15px var(--body); border: 0; padding: 7px 2px; background: transparent; color: var(--pitch-black); }
+  .dates input:focus { outline: 3px solid var(--flash-yellow); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--pitch-black); }
+  th.sortable::after { content: " ↕"; opacity: .35; }
+  th.sortable[data-dir="asc"]::after { content: " ▲"; opacity: 1; color: var(--rapid-red); }
+  th.sortable[data-dir="desc"]::after { content: " ▼"; opacity: 1; color: var(--rapid-red); }
+  th.sortable[data-dir="asc"], th.sortable[data-dir="desc"] { color: var(--pitch-black); }
   .toolbar .hint { color: #333; font-size: 14px; }
 
   .findings { display: grid; gap: 10px; }
@@ -256,7 +267,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-11-30.1';
+const BUILD = '2026-11-30.2';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -304,7 +315,11 @@ setInterval(checkBuild, 120000);
       <button data-r="90">90 days</button>
       <button data-r="0">All</button>
     </div>
-    <span class="hint">Fake / probe requests are filtered out. Counts are minimums — pages served from the Cloudflare cache don’t reach the logs.</span>
+    <div class="dates" role="group" aria-label="Custom date range">
+      <label>From <input type="date" id="dFrom"></label>
+      <label>To <input type="date" id="dTo"></label>
+    </div>
+    <span class="hint">Fake / probe requests are filtered out. Counts are minimums — pages served from the Cloudflare cache don’t reach the logs. Click a column header to sort.</span>
   </div>
 
   <!-- OVERVIEW -->
@@ -435,7 +450,17 @@ const CATS = [
 const PROBE = /\.env|\.(ya?ml|ini|bak|old|sql|key|pem|mjs|conf|config|toml|log|sh|zip|tar|gz|py|rb|tfstate|backup|swp)(\?|$)|\.php|(^|\/)\.|docker-compose|wp-config|xmlrpc|userfiles|phpinfo|cgi-bin|debug-trigger|tfstate|\/proc\/|\/(vendor|node_modules|actuator|debug)\b|^\/[a-z0-9]{16,}\/?$/i;
 const ASSET = /\.(jpe?g|png|gif|webp|avif|svg|ico|css|js|woff2?|ttf|eot|xml|txt|json|map|pdf|mp4|webm)(\?|$)|^\/(wp-json|wp-content|wp-includes|wp-admin|feed|comments\/feed)\b/i;
 
-let rows = [], range = 30, tab = 'overview';
+let rows = [], range = 30, tab = 'overview', custom = null;
+function onDates(){
+  let f = document.getElementById('dFrom').value, t = document.getElementById('dTo').value;
+  if (!f || !t) return;
+  if (f > t) [f, t] = [t, f];
+  custom = {from: f, to: t};
+  document.querySelectorAll('.range button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  render();
+}
+document.getElementById('dFrom').addEventListener('change', onDates);
+document.getElementById('dTo').addEventListener('change', onDates);
 
 const fmt = n => n.toLocaleString('en-US');
 const dayList = (a,b) => { const out=[]; for (let d=new Date(a+'T00:00:00Z'); d<=new Date(b+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+1)) out.push(d.toISOString().slice(0,10)); return out; };
@@ -475,7 +500,7 @@ fetch('https://api.github.com/repos/rapidhsg/rr-bot-stats/commits?path=hits.tsv&
 
 document.querySelectorAll('.range button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.range button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  range = +b.dataset.r; render();
+  range = +b.dataset.r; custom = null; render();
 });
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
@@ -561,19 +586,30 @@ const findingHtml = f => `<div class="finding ${f.t}"><span class="sev">${SEV[f.
 /* ---------- render ---------- */
 function render(){
   if (!rows.length) return;
-  const first = rows[0].date, last = rows.reduce((m,r) => r.date > m ? r.date : m, first);
-  const start = range && shift(last, -(range-1)) > first ? shift(last, -(range-1)) : first;
+  const first = rows[0].date, dataLast = rows.reduce((m,r) => r.date > m ? r.date : m, first);
+  let start, last;
+  if (custom) {
+    start = custom.from < first ? first : custom.from > dataLast ? dataLast : custom.from;
+    last = custom.to > dataLast ? dataLast : custom.to < first ? first : custom.to;
+    if (start > last) start = last;
+  } else {
+    last = dataLast;
+    start = range && shift(last, -(range-1)) > first ? shift(last, -(range-1)) : first;
+  }
+  const dF = document.getElementById('dFrom'), dT = document.getElementById('dTo');
+  [dF, dT].forEach(i => { i.min = first; i.max = dataLast; });
+  dF.value = start; dT.value = last;
   const days = dayList(start, last);
   const inR = rows.filter(r => r.date >= start && r.date <= last);
   const prevStart = shift(start, -days.length), prevEnd = shift(start, -1);
-  const hasPrev = range && prevStart >= first;
+  const hasPrev = (custom || range) && prevStart >= first;
   const prev = hasPrev ? rows.filter(r => r.date >= prevStart && r.date <= prevEnd) : null;
   const realA = (arr,bots) => arr.filter(r => r.cat === 'real' && bots.includes(r.bot)).length;
 
   const total = realA(inR, ASSIST), ptotal = hasPrev ? realA(prev, ASSIST) : null;
-  const label = range ? `in the last ${days.length} days` : 'since tracking began';
-  document.getElementById('asofSub').textContent = 'Data through ' + nice(last);
-  document.getElementById('refreshed').textContent = nice(last) + ', ' + last.slice(0,4);
+  const label = custom ? `between ${nice(start)} and ${nice(last)}` : range ? `in the last ${days.length} days` : 'since tracking began';
+  document.getElementById('asofSub').textContent = 'Data through ' + nice(dataLast);
+  document.getElementById('refreshed').textContent = nice(dataLast) + ', ' + dataLast.slice(0,4);
   document.getElementById('sRange').textContent = `${nice(start)} – ${nice(last)}`;
   document.getElementById('sTotal').textContent = fmt(total);
   document.getElementById('sAvg').textContent = (total / days.length).toFixed(1);
@@ -626,7 +662,7 @@ function render(){
         <td class="n ${bl ? 'blocked' : 'zero'}">${fmt(bl)}${bl && nonProbe ? ` <small>${share}%</small>` : ''}</td>
         <td class="n${ms ? '' : ' zero'}">${fmt(ms)}</td>
         <td class="n ${pr ? 'fake' : 'zero'}">${fmt(pr)}</td>
-        <td class="seen">${seen ? nice(seen) : '—'}</td></tr>`;
+        <td class="seen" data-v="${seen}">${seen ? nice(seen) : '—'}</td></tr>`;
     });
   });
   document.getElementById('bots').innerHTML = bt;
@@ -644,7 +680,7 @@ function render(){
       const mid = split
         ? `<span class="mini" title="${ASSIST.map(b => `${LABEL[b]}: ${c[b] || 0}`).join(' · ')}" style="width:${Math.max(18, c.t / maxT * 110)}px">${ASSIST.map(b => `<span style="width:${(c[b] || 0) / c.t * 100}%;background:${COLORS[b]}"></span>`).join('')}</span>`
         : `<small style="color:var(--steel);white-space:nowrap">${Object.keys(c).filter(k => k !== 't').map(k => `${k} ${c[k]}`).join(' · ')}</small>`;
-      t += `<tr class="${i === 0 && split ? 'top1' : ''}"><td class="path">${link(p)}</td><td>${mid}</td><td class="n">${c.t}</td></tr>`;
+      t += `<tr class="${i === 0 && split ? 'top1' : ''}"><td class="path">${link(p)}</td><td data-v="${c.t}">${mid}</td><td class="n">${c.t}</td></tr>`;
     });
     if (!top.length) t += `<tr><td colspan="3" style="color:var(--steel)">${empty}</td></tr>`;
     document.getElementById(id).innerHTML = t;
@@ -654,8 +690,50 @@ function render(){
   pageTable('missing', r => r.cat === 'missing', ALLBOTS, 'No broken links hit — nice.', false);
   pageTable('blockedPages', r => r.cat === 'blocked', ALLBOTS, 'Nothing blocked in this range.', false);
 
-  renderHistory(first, last);
+  ['bots','pages','crawlPages','missing','blockedPages'].forEach(makeSortable);
+  renderHistory(first, dataLast);
   if (!ticksLoaded && !window._ticksReq) { window._ticksReq = true; loadTicks(); } else renderTodos();
+}
+
+
+/* ---------- sortable tables (click a header; click again to reverse). Group rows keep their order; rows sort within each group. ---------- */
+const sortState = {};
+function cellVal(td){
+  if (td.dataset.v != null) { const n = parseFloat(td.dataset.v); return isNaN(n) || /\d{4}-\d\d/.test(td.dataset.v) ? td.dataset.v : n; }
+  const t = td.textContent.trim(), n = parseFloat(t.replace(/,/g, ''));
+  return isNaN(n) ? t.toLowerCase() : n;
+}
+function makeSortable(id){
+  const tbl = document.getElementById(id); if (!tbl || !tbl.rows.length) return;
+  const head = tbl.rows[0];
+  [...head.cells].forEach((th, i) => {
+    th.classList.add('sortable'); th.tabIndex = 0;
+    th.onclick = th.onkeydown = e => {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault && e.type === 'keydown' && e.preventDefault();
+      const st = sortState[id];
+      const firstVal = tbl.rows[1] && tbl.rows[1].cells[i] ? cellVal(tbl.rows[1].cells[i]) : '';
+      sortState[id] = st && st.col === i ? {col: i, dir: st.dir === 'asc' ? 'desc' : 'asc'} : {col: i, dir: typeof firstVal === 'number' || i > 0 ? 'desc' : 'asc'};
+      applySort(tbl);
+    };
+  });
+  applySort(tbl);
+}
+function applySort(tbl){
+  const st = sortState[tbl.id], head = tbl.rows[0];
+  [...head.cells].forEach((th, i) => { th.dataset.dir = st && st.col === i ? st.dir : ''; th.setAttribute('aria-sort', st && st.col === i ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none'); });
+  if (!st) return;
+  const body = head.parentNode, segs = [{hdr: null, items: []}];
+  [...body.rows].slice(1).forEach(tr => { if (tr.classList.contains('grp')) segs.push({hdr: tr, items: []}); else segs[segs.length - 1].items.push(tr); });
+  const k = st.col, m = st.dir === 'asc' ? 1 : -1;
+  const cmp = (a, b) => {
+    const ca = a.cells[k], cb = b.cells[k]; if (!ca || !cb) return 0;
+    const va = cellVal(ca), vb = cellVal(cb);
+    if (va === '' && vb !== '') return 1; if (vb === '' && va !== '') return -1;
+    return (typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb))) * m;
+  };
+  segs.forEach(sg => { if (sg.hdr) body.appendChild(sg.hdr); sg.items.filter(r => r.cells.length > 1).sort(cmp).concat(sg.items.filter(r => r.cells.length <= 1)).forEach(r => body.appendChild(r)); });
+  [...body.rows].forEach(r => r.classList.remove('top1'));
 }
 
 /* ---------- history: complete Mon–Sun weeks ---------- */
