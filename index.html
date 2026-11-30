@@ -168,6 +168,8 @@
   th.sortable[data-dir="asc"]::after { content: " ▲"; opacity: 1; color: var(--rapid-red); }
   th.sortable[data-dir="desc"]::after { content: " ▼"; opacity: 1; color: var(--rapid-red); }
   th.sortable[data-dir="asc"], th.sortable[data-dir="desc"] { color: var(--pitch-black); }
+  .rnote { flex-basis: 100%; background: #FFF1C2; color: #6B4700; font-weight: 600; font-size: 14px; padding: 6px 12px; border-left: 4px solid #E8A200; }
+  .rnote[hidden] { display: none; }
   .toolbar .hint { color: #333; font-size: 14px; }
 
   .findings { display: grid; gap: 10px; }
@@ -269,7 +271,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-01.1';
+const BUILD = '2026-12-01.3';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -321,6 +323,7 @@ setInterval(checkBuild, 120000);
       <label>From <input type="date" id="dFrom"></label>
       <label>To <input type="date" id="dTo"></label>
     </div>
+    <span class="rnote" id="rNote" hidden></span>
     <span class="hint">Fake / probe requests are filtered out. Counts are minimums — pages served from the Cloudflare cache don’t reach the logs. Click a column header to sort.</span>
   </div>
 
@@ -476,6 +479,7 @@ const nice = d => new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'sh
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dec = p => { try { return decodeURIComponent(p); } catch(e) { return p; } };
 const link = p => { const t = dec(p); return `<a href="${SITE}${esc(p)}" target="_blank" rel="noopener noreferrer">${esc(t.length > 70 ? t.slice(0,67) + '…' : t)}</a>`; };
+const rangeTxt = (a,b) => a === b ? nice(a) : `${nice(a)} – ${nice(b)}`;
 const pct = (a,b) => b ? Math.round(a / b * 100) : 0;
 const deltaHtml = (v,p) => { if (p == null) return ''; const d = v - p, pc = p ? Math.round(d / p * 100) : null; return `<span class="delta ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${fmt(Math.abs(d))}${pc != null ? ` · ${Math.abs(pc)}%` : ''}</span>`; };
 
@@ -501,8 +505,8 @@ const estFmt = d => d.toLocaleString('en-US', {timeZone:'America/New_York', mont
 fetch('https://api.github.com/repos/rapidhsg/rr-bot-stats/commits?path=hits.tsv&per_page=1')
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(j => new Date(j[0].commit.committer.date))
-  .catch(() => fetch('hits.tsv', {method:'HEAD', cache:'no-store'}).then(r => new Date(r.headers.get('last-modified'))))
-  .then(d => { if (!isNaN(d)) document.getElementById('asof').textContent = estFmt(d); })
+  .catch(() => null)
+  .then(d => { document.getElementById('asof').textContent = d && !isNaN(d) ? estFmt(d) : 'Daily ~7:30 PM EST'; })
   .catch(() => {});
 
 document.querySelectorAll('.range button').forEach(b => b.onclick = () => {
@@ -526,11 +530,11 @@ function findings(cur, prev, label, all, curStart){
   const tot = real(cur, ASSIST).length, ptot = prev ? real(prev, ASSIST).length : null;
 
   // 1. headline trend
-  if (ptot != null && ptot > 0) {
+  if (ptot != null && ptot > 0 && Math.max(tot, ptot) >= 20) {
     const d = tot - ptot, p = pct(Math.abs(d), ptot);
     if (p >= 10) F.push({t: d > 0 ? 'good' : 'bad', ic: d > 0 ? '▲' : '▼', h: `AI assistant fetches ${d > 0 ? 'up' : 'down'} ${p}%`, p: `${fmt(tot)} real fetches ${label}, vs ${fmt(ptot)} in the period before. ${d > 0 ? 'More people are getting answers that draw on the site.' : 'Fewer AI answers drew on the site this time.'}`, w: 9});
     else F.push({t:'info', ic:'=', h:'AI assistant fetches steady', p:`${fmt(tot)} real fetches ${label}, vs ${fmt(ptot)} before (within ±10%).`, w: 5});
-  } else F.push({t:'info', ic:'#', h:`${fmt(tot)} real AI assistant fetches`, p:`Counted ${label}. Not enough earlier data yet to compare.`, w: 5});
+  } else F.push({t:'info', ic:'#', h:`${fmt(tot)} real AI assistant fetches`, p:`Counted ${label}. ${ptot == null ? 'Not enough earlier data yet to compare.' : `${fmt(ptot)} in the period before — too few to call a trend.`}`, w: 5});
 
   // 2. leader
   if (tot) {
@@ -606,6 +610,11 @@ function render(){
   const dF = document.getElementById('dFrom'), dT = document.getElementById('dTo');
   [dF, dT].forEach(i => { i.min = first; i.max = dataLast; });
   dF.value = start; dT.value = last;
+  const rn = document.getElementById('rNote'), notes = [];
+  if (custom && custom.from < first) notes.push(`Data starts ${nice(first)}`);
+  if (custom && custom.to > dataLast) notes.push(`data so far runs to ${nice(dataLast)} (updated every morning)`);
+  if (custom && (custom.from > dataLast || custom.to < first)) notes.unshift('No data for the dates you picked — showing the nearest day we have');
+  rn.hidden = !notes.length; rn.textContent = notes.length ? notes.join(' · ').replace(/^./, c => c.toUpperCase()) : '';
   const days = dayList(start, last);
   const inR = rows.filter(r => r.date >= start && r.date <= last);
   const prevStart = shift(start, -days.length), prevEnd = shift(start, -1);
@@ -614,26 +623,26 @@ function render(){
   const realA = (arr,bots) => arr.filter(r => r.cat === 'real' && bots.includes(r.bot)).length;
 
   const total = realA(inR, ASSIST), ptotal = hasPrev ? realA(prev, ASSIST) : null;
-  const label = custom ? `between ${nice(start)} and ${nice(last)}` : range ? `in the last ${days.length} days` : 'since tracking began';
+  const label = custom ? (start === last ? `on ${nice(start)}` : `between ${nice(start)} and ${nice(last)}`) : range ? `in the last ${days.length} days` : 'since tracking began';
   document.getElementById('asofSub').textContent = 'Data through ' + nice(dataLast);
   document.getElementById('refreshed').textContent = nice(dataLast) + ', ' + dataLast.slice(0,4);
-  document.getElementById('sRange').textContent = `${nice(start)} – ${nice(last)}`;
+  document.getElementById('sRange').textContent = `${rangeTxt(start, last)}`;
   document.getElementById('sTotal').textContent = fmt(total);
   document.getElementById('sAvg').textContent = (total / days.length).toFixed(1);
   const sd = document.getElementById('sDelta');
   if (hasPrev) { const d = total - ptotal; sd.textContent = `${d >= 0 ? '▲ +' : '▼ '}${fmt(d)}`; sd.className = d >= 0 ? 'up' : 'down'; }
-  else { sd.textContent = 'Not enough history'; sd.className = ''; }
+  else { sd.textContent = 'No earlier data'; sd.className = ''; }
 
   // findings
   const F = findings(inR, prev, label, rows, start);
   document.getElementById('fCount').textContent = F.filter(f => f.t === 'bad' || f.t === 'warn').length || '';
   document.getElementById('keyFindings').innerHTML = F.slice(0,4).map(findingHtml).join('') + `<p class="note" style="margin:2px 0 0">${F.length} findings in total — see the <a href="#" onclick="document.querySelector('[data-tab=findings]').click();return false">Findings tab</a>.</p>`;
-  document.getElementById('kfSub').textContent = `${nice(start)} – ${nice(last)}`;
-  document.getElementById('fTitle').textContent = `Findings · ${nice(start)} – ${nice(last)}`;
+  document.getElementById('kfSub').textContent = `${rangeTxt(start, last)}`;
+  document.getElementById('fTitle').textContent = `Findings · ${rangeTxt(start, last)}`;
   document.getElementById('allFindings').innerHTML = F.map(findingHtml).join('');
 
   // tiles
-  let h = `<div class="tile hero"><div class="k">Real AI assistant fetches</div><div class="v">${fmt(total)}</div><div class="d">${deltaHtml(total, ptotal)}${hasPrev ? `vs previous ${days.length} days` : `since ${nice(first)}`}</div>
+  let h = `<div class="tile hero"><div class="k">Real AI assistant fetches</div><div class="v">${fmt(total)}</div><div class="d">${deltaHtml(total, ptotal)}${hasPrev ? ` vs previous ${days.length === 1 ? 'day' : days.length + ' days'}` : `${rangeTxt(start, last)} · no earlier data to compare`}</div>
     <div class="share">${ASSIST.map(b => `<span style="width:${total ? realA(inR,[b]) / total * 100 : 0}%;background:${COLORS[b]}"></span>`).join('')}</div></div>`;
   ASSIST.forEach(b => {
     const v = realA(inR,[b]), p = hasPrev ? realA(prev,[b]) : null;
@@ -644,7 +653,7 @@ function render(){
 
   // chart
   document.getElementById('legend').innerHTML = ASSIST.map(b => `<span><span class="sw" style="background:${COLORS[b]}"></span>${LABEL[b]}</span>`).join('');
-  document.getElementById('chartSub').textContent = `${nice(start)} – ${nice(last)}`;
+  document.getElementById('chartSub').textContent = `${rangeTxt(start, last)}`;
   drawChart(days, ASSIST.map(b => ({b, v: days.map(d => inR.filter(r => r.bot === b && r.date === d && r.cat === 'real').length)})));
 
   // category bar
@@ -662,7 +671,7 @@ function render(){
       const c = k => mine.filter(r => r.cat === k).length;
       const realN = c('real'), bl = c('blocked'), ms = c('missing'), pr = c('probe');
       const nonProbe = mine.length - pr, share = pct(bl, nonProbe);
-      const seen = rows.filter(r => r.bot === b && r.cat === 'real').reduce((m,r) => r.date > m ? r.date : m, '');
+      const seen = mine.filter(r => r.cat === 'real').reduce((m,r) => r.date > m ? r.date : m, '');
       const tag = nonProbe < 3 ? '' : share >= 50 ? '<span class="tag block">Blocked</span>' : '<span class="tag ok">OK</span>';
       bt += `<tr><td class="bot"><b>${b}</b>${tag}<small>${OWNER[b]}</small></td>
         <td class="n${realN ? '' : ' zero'}">${fmt(realN)}</td>
