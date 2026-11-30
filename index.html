@@ -239,6 +239,8 @@
   .evid { background: #FFFCE0; border-left: 3px solid #E8D400; }
   .why p, .evid p { margin: 2px 0 0; font-size: 15px; color: #222; line-height: 1.55; max-width: 980px; }
   .lab { font-family: var(--display); font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #333; }
+  a.plink { color: var(--pitch-black); font-weight: 600; text-decoration: underline; text-decoration-color: var(--rapid-red); text-underline-offset: 3px; }
+  a.plink:hover { background: var(--flash-yellow); }
   .srcs { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .srcs .lab { margin-right: 4px; }
   .srcs a { font-size: 13px; font-weight: 600; color: var(--pitch-black); text-decoration: none; border: 1.5px solid var(--pitch-black); padding: 3px 10px; background: #fff; }
@@ -254,7 +256,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-11-29.9';
+const BUILD = '2026-11-30.1';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -776,6 +778,8 @@ const TODOS = [
    sources:[]}
 ];
 
+// turn site paths mentioned in text (e.g. /contact-us/) into links to the live page
+const linkify = txt => txt ? txt.replace(/(^|[\s(“"'])(\/[a-z0-9][a-z0-9\-\/]*)/gi, (m, pre, path) => `${pre}<a class="plink" href="${SITE}${path}" target="_blank" rel="noopener noreferrer">${path}</a>`) : txt;
 function botBlockCheck(d, bots){
   const parts = bots.map(b => {
     const rs = d.last7.filter(r => r.bot === b && r.cat !== 'probe');
@@ -837,8 +841,8 @@ function renderTodos(){
       <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.manual ? `<span class="when">Done ${nice(t.manual)}</span>` : ''}</div>
       <h3>${t.title}</h3>
       ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.auto.ok === false ? 'no' : ''}"><b>${t.auto.ok === true ? 'Passing' : t.auto.ok === false ? 'Not fixed' : 'Pending'}</b> · ${t.auto.msg}</div>` : ''}
-      <div class="why"><span class="lab">Why it matters</span><p>${t.why}</p></div>
-      ${t.evidence ? `<div class="evid"><span class="lab">On our site</span><p>${t.evidence}</p></div>` : ''}
+      <div class="why"><span class="lab">Why it matters</span><p>${linkify(t.why)}</p></div>
+      ${t.evidence ? `<div class="evid"><span class="lab">On our site</span><p>${linkify(t.evidence)}</p></div>` : ''}
       ${t.sources && t.sources.length ? `<div class="srcs"><span class="lab">Sources</span>${t.sources.map(x => `<a href="${x.u}" target="_blank" rel="noopener noreferrer">${x.t} ↗</a>`).join('')}</div>` : ''}
     </div></div>`;
 
