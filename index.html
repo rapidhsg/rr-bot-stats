@@ -276,7 +276,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-08.1';
+const BUILD = '2026-12-08.2';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -797,7 +797,7 @@ const TODOS = [
    sources:[],
    check: d => { const n = new Set(d.last7.filter(r => r.cat === 'missing' && !r.asset).map(r => r.page)).size; return n === 0 ? {ok:true, msg:'No broken URLs hit in the last 7 days'} : {ok:false, msg:`${n} broken URL${n > 1 ? 's' : ''} hit in the last 7 days`}; }},
   {id:'speed', area:'Access', pri:'Medium', effort:'M', owner:'Dev',
-   title:'Make pages answer faster for bots',
+   title:'Make pages answer faster for bots', autoDone:false,
    why:'AI fetchers don’t wait like a person does. If the server is slow, they give up and answer from other sites. The site already fails Core Web Vitals in Search Console, and Varnish is off, so many pages are built from scratch on every request. Fast, cached HTML helps people and bots alike.',
    evidence:'Status 499 in the logs means the visitor closed the connection before the page arrived. When a bot gets a 499, it timed out on us.',
    sources:[{t:'Vercel: the rise of the AI crawler', u:'https://vercel.com/blog/the-rise-of-the-ai-crawler'}],
@@ -926,8 +926,9 @@ function renderTodos(){
   const items = TODOS.map(t => {
     const auto = t.check ? t.check(d) : null;
     const manual = ticks[t.id] || null;
-    const done = t.check ? (auto && auto.ok === true) : !!manual;   // data-checked items tick themselves
-    return {...t, auto, manual, done};
+    const isAuto = !!t.check && t.autoDone !== false;
+    const done = isAuto ? (auto && auto.ok === true) : !!manual;   // fully data-checked items tick themselves
+    return {...t, auto, manual, done, isAuto};
   });
   const PR = {High:0, Medium:1, Low:2};
   const areas = ['All', ...new Set(TODOS.map(t => t.area))];
@@ -939,9 +940,9 @@ function renderTodos(){
   const pctDone = Math.round((items.length - allOpen.length) / items.length * 100);
 
   const card = t => `<div class="todo ${t.done ? 'is-done' : ''} p-${t.pri.toLowerCase()}">
-    <label class="tick ${t.check ? 'auto-tick' : ''}" title="${t.check ? 'Ticked automatically when the data shows it’s fixed' : (t.done ? 'Reopen' : 'Mark done')}"><input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} ${saving || t.check ? 'disabled' : ''}><span></span>${t.check ? '<em>Auto</em>' : ''}</label>
+    <label class="tick ${t.isAuto ? 'auto-tick' : ''}" title="${t.isAuto ? 'Ticked automatically when the data shows it’s fixed' : (t.done ? 'Reopen' : 'Mark done')}"><input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} ${saving || t.isAuto ? 'disabled' : ''}><span></span>${t.isAuto ? '<em>Auto</em>' : ''}</label>
     <div class="tbody">
-      <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.check ? `<span class="autolbl">${t.done ? 'Verified by data' : 'Checks itself daily'}</span>` : t.manual ? `<span class="when">Done ${nice(t.manual)}</span>` : ''}</div>
+      <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.isAuto ? `<span class="autolbl">${t.done ? 'Verified by data' : 'Checks itself daily'}</span>` : t.manual ? `<span class="when">Done ${nice(t.manual)}</span>` : ''}</div>
       <h3>${t.title}</h3>
       ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.auto.ok === false ? 'no' : ''}"><b>${t.auto.ok === true ? 'Passing' : t.auto.ok === false ? 'Not fixed' : 'Pending'}</b> · ${t.auto.msg}</div>` : ''}
       <div class="why"><span class="lab">Why it matters</span><p>${linkify(t.why)}</p></div>
