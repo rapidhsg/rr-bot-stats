@@ -215,7 +215,12 @@
   .editbar button, .ubtns button { font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; border: 2px solid var(--pitch-black); background: var(--flash-yellow); color: var(--pitch-black); padding: 5px 14px; cursor: pointer; }
   .editbar.on button { background: var(--solar-white); }
   .editbar em { margin-left: auto; font-style: normal; color: var(--steel); font-size: 12px; }
-  .tick input:disabled + span { opacity: .55; }
+  .tick input:disabled + span { opacity: 1; border-style: dashed; }
+  .tick.auto-tick { cursor: default; flex-direction: column; gap: 4px; height: auto; padding-top: 14px; }
+  .tick.auto-tick input:checked + span { border-style: solid; }
+  .tick em { font-style: normal; font-family: var(--display); font-weight: 800; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+  .tmeta .autolbl { color: var(--solar-white); background: #333; padding: 1px 6px; }
+  .is-done .tmeta .autolbl { background: var(--success-ink); }
   .tsum { display: grid; grid-template-columns: repeat(3, 150px) 1fr; gap: 0; background: var(--pitch-black); color: var(--solar-white); margin-bottom: 14px; }
   .tsum > div { padding: 12px 18px; border-left: 1px solid #333; }
   .tsum > div:first-child { border-left: 0; }
@@ -271,7 +276,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-01.3';
+const BUILD = '2026-12-08.1';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -875,16 +880,20 @@ const TODOS = [
 // turn site paths mentioned in text (e.g. /contact-us/) into links to the live page
 const linkify = txt => txt ? txt.replace(/(^|[\s(“"'])(\/[a-z0-9][a-z0-9\-\/]*)/gi, (m, pre, path) => `${pre}<a class="plink" href="${SITE}${path}" target="_blank" rel="noopener noreferrer">${path}</a>`) : txt;
 function botBlockCheck(d, bots){
+  // judge each bot on its most recent day with 3+ real visits, so a fix shows up the next day
   const parts = bots.map(b => {
-    const rs = d.last7.filter(r => r.bot === b && r.cat !== 'probe');
-    const bl = rs.filter(r => r.cat === 'blocked').length;
-    return {b, n: rs.length, share: rs.length ? Math.round(bl / rs.length * 100) : null};
+    const rs = d.last14.filter(r => r.bot === b && r.cat !== 'probe');
+    const byDay = {}; rs.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+    const day = Object.keys(byDay).sort().reverse().find(k => byDay[k].length >= 3);
+    if (!day) return {b, n: 0};
+    const bl = byDay[day].filter(r => r.cat === 'blocked').length;
+    return {b, n: byDay[day].length, day, share: Math.round(bl / byDay[day].length * 100)};
   });
   const seen = parts.filter(p => p.n >= 3);
-  if (!seen.length) return {ok:null, msg:'Not enough recent visits to check'};
+  if (!seen.length) return {ok:null, msg:'Waiting for recent visits to check'};
   const bad = seen.filter(p => p.share >= 20);
-  return bad.length ? {ok:false, msg: bad.map(p => `${p.b} blocked ${p.share}% (last 7 days)`).join(' · ')}
-                    : {ok:true, msg: seen.map(p => `${p.b} OK`).join(' · ') + ' (last 7 days)'};
+  return bad.length ? {ok:false, msg: bad.map(p => `${p.b} blocked on ${p.share}% of visits on ${nice(p.day)}`).join(' · ')}
+                    : {ok:true, msg: seen.map(p => `${p.b} getting through (${nice(p.day)})`).join(' · ')};
 }
 
 /* shared tick state: stored on the Cloudways staging app (rr-ai-ticks.php → private_html/ai-bots/todos.json), so everyone sees the same list */
@@ -912,12 +921,12 @@ async function saveTick(id, done){
 function renderTodos(){
   if (!rows.length) return;
   const last = rows.reduce((m,r) => r.date > m ? r.date : m, rows[0].date);
-  const d = {last7: rows.filter(r => r.date > shift(last, -7))};
+  const d = {last7: rows.filter(r => r.date > shift(last, -7)), last14: rows.filter(r => r.date > shift(last, -14))};
   if (!ticksLoaded) { document.getElementById('todoWrap').innerHTML = '<p class="note">Loading the shared to-do list…</p>'; return; }
   const items = TODOS.map(t => {
     const auto = t.check ? t.check(d) : null;
     const manual = ticks[t.id] || null;
-    const done = !!manual || (auto && auto.ok === true && t.id === 'keep-search-bots');
+    const done = t.check ? (auto && auto.ok === true) : !!manual;   // data-checked items tick themselves
     return {...t, auto, manual, done};
   });
   const PR = {High:0, Medium:1, Low:2};
@@ -930,9 +939,9 @@ function renderTodos(){
   const pctDone = Math.round((items.length - allOpen.length) / items.length * 100);
 
   const card = t => `<div class="todo ${t.done ? 'is-done' : ''} p-${t.pri.toLowerCase()}">
-    <label class="tick" title="${t.done ? 'Reopen' : 'Mark done'}"><input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} ${saving || (t.auto && t.auto.ok === true && t.id === 'keep-search-bots' && !t.manual) ? 'disabled' : ''}><span></span></label>
+    <label class="tick ${t.check ? 'auto-tick' : ''}" title="${t.check ? 'Ticked automatically when the data shows it’s fixed' : (t.done ? 'Reopen' : 'Mark done')}"><input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} ${saving || t.check ? 'disabled' : ''}><span></span>${t.check ? '<em>Auto</em>' : ''}</label>
     <div class="tbody">
-      <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.manual ? `<span class="when">Done ${nice(t.manual)}</span>` : ''}</div>
+      <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.check ? `<span class="autolbl">${t.done ? 'Verified by data' : 'Checks itself daily'}</span>` : t.manual ? `<span class="when">Done ${nice(t.manual)}</span>` : ''}</div>
       <h3>${t.title}</h3>
       ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.auto.ok === false ? 'no' : ''}"><b>${t.auto.ok === true ? 'Passing' : t.auto.ok === false ? 'Not fixed' : 'Pending'}</b> · ${t.auto.msg}</div>` : ''}
       <div class="why"><span class="lab">Why it matters</span><p>${linkify(t.why)}</p></div>
@@ -955,7 +964,11 @@ function renderTodos(){
     <div class="todos">${done.map(card).join('') || '<p class="note">Tick an item when it’s finished and it moves here.</p>'}</div>
 `;
 
-  document.querySelectorAll('#todoWrap input[type=checkbox]').forEach(cb => cb.onchange = () => saveTick(cb.dataset.id, cb.checked));
+  document.querySelectorAll('#todoWrap input[type=checkbox]').forEach(cb => cb.onchange = () => {
+    const t = TODOS.find(x => x.id === cb.dataset.id);
+    if (!confirm(`${cb.checked ? 'Mark as done' : 'Reopen'} for everyone?\n\n“${t.title}”`)) { cb.checked = !cb.checked; return; }
+    saveTick(cb.dataset.id, cb.checked);
+  });
   document.querySelectorAll('#todoWrap .tfilter button').forEach(b => b.onclick = () => { todoArea = b.dataset.a; renderTodos(); });
 }
 
