@@ -107,6 +107,16 @@
   .tip b { display: block; font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; margin-bottom: 3px; color: var(--flash-yellow); }
   .tip div { display: flex; align-items: center; gap: 6px; }
 
+  .rtiles { display: flex; flex-wrap: wrap; gap: 0; outline: 1px solid #D6D3CF; }
+  .rt { padding: 12px 18px; border-left: 1px solid #D6D3CF; min-width: 130px; }
+  .rt:first-child { border-left: 0; }
+  .rt small { display: block; font-family: var(--display); font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+  .rt b { display: block; font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1.05; }
+  .rt span { display: block; font-size: 13px; color: #333; margin-top: 2px; }
+  .rt.main { background: var(--pitch-black); color: var(--solar-white); min-width: 240px; }
+  .rt.main small, .rt.main span { color: #BDBDBD; }
+  .rt.main b { color: var(--flash-yellow); font-size: 44px; }
+  .rt.lead { margin-left: auto; }
   .two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
   table { border-collapse: collapse; width: 100%; }
   th, td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--rule); }
@@ -276,7 +286,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-08.2';
+const BUILD = '2026-12-09.2';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -335,6 +345,12 @@ setInterval(checkBuild, 120000);
   <!-- OVERVIEW -->
   <section class="view" id="v-overview">
     <div class="tiles" id="tiles"></div>
+
+    <section class="panel">
+      <h2>People who came to the site from AI answers <small id="refSub"></small></h2>
+      <div class="body"><div class="rtiles" id="refTiles"></div></div>
+      <table id="refPages"></table>
+    </section>
 
     <section class="panel">
       <h2>Key findings <small id="kfSub"></small></h2>
@@ -460,7 +476,9 @@ const CATS = [
 const PROBE = /\.env|\.(ya?ml|ini|bak|old|sql|key|pem|mjs|conf|config|toml|log|sh|zip|tar|gz|py|rb|tfstate|backup|swp)(\?|$)|\.php|(^|\/)\.|docker-compose|wp-config|xmlrpc|userfiles|phpinfo|cgi-bin|debug-trigger|tfstate|\/proc\/|\/(vendor|node_modules|actuator|debug)\b|^\/[a-z0-9]{16,}\/?$/i;
 const ASSET = /\.(jpe?g|png|gif|webp|avif|svg|ico|css|js|woff2?|ttf|eot|xml|txt|json|map|pdf|mp4|webm)(\?|$)|^\/(wp-json|wp-content|wp-includes|wp-admin|feed|comments\/feed)\b/i;
 
-let rows = [], range = 30, tab = 'overview', custom = null;
+let rows = [], refs = [], range = 30, tab = 'overview', custom = null;
+const LEAD = /thank-you|thank_you|\/thanks/i;
+const REF_SRC = ['ChatGPT','Claude','Perplexity','Gemini','Copilot'];
 function onDates(){
   let f = document.getElementById('dFrom').value, t = document.getElementById('dTo').value;
   if (!f || !t) return;
@@ -504,6 +522,10 @@ fetch('hits.tsv?v=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.text(
           .map(([date,bot,status,path]) => { const r = {date,bot,status,path}; r.cat = classify(r); return r; });
   render();
 }).catch(() => { document.getElementById('asof').textContent = 'No data'; });
+fetch('refs.tsv?v=' + Date.now()).then(r => r.ok ? r.text() : '').then(t => {
+  refs = t.trim() ? t.trim().split('\n').map(l => l.split('\t')).filter(r => r.length >= 3 && /^\d{4}-\d\d-\d\d$/.test(r[0])).map(([date,src,path]) => ({date, src, path})) : [];
+  if (rows.length) render();
+}).catch(() => {});
 
 // last update time (when the server last pushed hits.tsv), shown in New York time
 const estFmt = d => d.toLocaleString('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'});
@@ -529,7 +551,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 const startTab = location.hash.slice(1); if (['findings','history','improve'].includes(startTab)) document.querySelector(`[data-tab=${startTab}]`).click();
 
 /* ---------- findings engine ---------- */
-function findings(cur, prev, label, all, curStart){
+function findings(cur, prev, label, all, curStart, rcur, rprev){
   const F = [];
   const real = (arr, bots) => arr.filter(r => r.cat === 'real' && bots.includes(r.bot));
   const tot = real(cur, ASSIST).length, ptot = prev ? real(prev, ASSIST).length : null;
@@ -589,6 +611,14 @@ function findings(cur, prev, label, all, curStart){
     if (f >= 10 && f > r * 3) F.push({t:'warn', ic:'?', h:`Most “${b}” traffic is fake`, p:`Only ${fmt(r)} real fetches vs ${fmt(f)} fake probe requests ${label}.`, w: 5});
   });
 
+  // 0. people arriving from AI answers (the outcome)
+  if (rcur && rcur.length) {
+    const n = rcur.length, pn = rprev ? rprev.length : null;
+    const split = REF_SRC.map(x => [x, rcur.filter(r => r.src === x).length]).filter(x => x[1]).map(([x,c]) => `${x} ${c}`).join(' · ');
+    const trend = pn != null && Math.max(n, pn) >= 20 && pct(Math.abs(n - pn), pn || 1) >= 10 ? (n > pn ? ` Up from ${pn} in the period before.` : ` Down from ${pn} in the period before.`) : '';
+    F.push({t: trend.startsWith(' Up') ? 'good' : 'info', ic:'→', h:`${fmt(n)} visit${n > 1 ? 's' : ''} came from AI answers`, p:`People clicked through to the site from an AI tool ${label}: ${split}.${trend}`, w: 8});
+  }
+
   // 7. busiest day
   const byDay = {}; real(cur, ASSIST).forEach(r => byDay[r.date] = (byDay[r.date] || 0) + 1);
   const bd = Object.entries(byDay).sort((a,b) => b[1] - a[1])[0];
@@ -639,12 +669,34 @@ function render(){
   else { sd.textContent = 'No earlier data'; sd.className = ''; }
 
   // findings
-  const F = findings(inR, prev, label, rows, start);
+  const refsFirst = refs.length ? refs[0].date : null;
+  const rIn = refs.filter(r => r.date >= start && r.date <= last);
+  const hasRPrev = hasPrev && refsFirst && prevStart >= refsFirst;
+  const rPrev = hasRPrev ? refs.filter(r => r.date >= prevStart && r.date <= prevEnd) : null;
+  const F = findings(inR, prev, label, rows, start, rIn, rPrev);
   document.getElementById('fCount').textContent = F.filter(f => f.t === 'bad' || f.t === 'warn').length || '';
   document.getElementById('keyFindings').innerHTML = F.slice(0,4).map(findingHtml).join('') + `<p class="note" style="margin:2px 0 0">${F.length} findings in total — see the <a href="#" onclick="document.querySelector('[data-tab=findings]').click();return false">Findings tab</a>.</p>`;
   document.getElementById('kfSub').textContent = `${rangeTxt(start, last)}`;
   document.getElementById('fTitle').textContent = `Findings · ${rangeTxt(start, last)}`;
   document.getElementById('allFindings').innerHTML = F.map(findingHtml).join('');
+
+  // people from AI answers
+  {
+    const n = rIn.length, pn = rPrev ? rPrev.length : null, nPages = new Set(rIn.map(r => r.path)).size;
+    const srcs = REF_SRC.filter(x => x === 'ChatGPT' || rIn.some(r => r.src === x));
+    document.getElementById('refSub').textContent = refsFirst && start < refsFirst ? `${rangeTxt(start, last)} · tracked since ${nice(refsFirst)}` : rangeTxt(start, last);
+    document.getElementById('refTiles').innerHTML =
+      `<div class="rt main"><small>Visits from AI answers</small><b>${fmt(n)}</b><span>${deltaHtml(n, pn)}${pn != null ? ' vs previous period' : 'one per person, page and day'}</span></div>` +
+      srcs.map(x => `<div class="rt"><small>${x}</small><b>${fmt(rIn.filter(r => r.src === x).length)}</b></div>`).join('') +
+      `<div class="rt lead"><small>Different pages they landed on</small><b>${fmt(nPages)}</b><span>leads are tracked in GA4 / GHL, not here</span></div>`;
+    const pages = {};
+    rIn.forEach(r => { pages[r.path] = pages[r.path] || {t:0}; pages[r.path].t++; pages[r.path][r.src] = (pages[r.path][r.src] || 0) + 1; });
+    const top = Object.entries(pages).sort((a,b) => b[1].t - a[1].t).slice(0, 15);
+    let t = '<tr><th>Landing page</th><th>From</th><th>Visits</th></tr>';
+    top.forEach(([p,c]) => t += `<tr><td class="path">${link(p)}</td><td><small style="color:#333;white-space:nowrap">${REF_SRC.filter(x => c[x]).map(x => `${x} ${c[x]}`).join(' · ')}</small></td><td class="n">${c.t}</td></tr>`);
+    if (!top.length) t += `<tr><td colspan="3" style="color:var(--steel)">${refsFirst ? 'No visits from AI answers in this range.' : 'Collecting — first data arrives with the next daily update.'}</td></tr>`;
+    document.getElementById('refPages').innerHTML = t;
+  }
 
   // tiles
   let h = `<div class="tile hero"><div class="k">Real AI assistant fetches</div><div class="v">${fmt(total)}</div><div class="d">${deltaHtml(total, ptotal)}${hasPrev ? ` vs previous ${days.length === 1 ? 'day' : days.length + ' days'}` : `${rangeTxt(start, last)} · no earlier data to compare`}</div>
@@ -711,7 +763,7 @@ function render(){
   pageTable('missing', r => r.cat === 'missing', ALLBOTS, 'No broken links hit — nice.', false);
   pageTable('blockedPages', r => r.cat === 'blocked', ALLBOTS, 'Nothing blocked in this range.', false);
 
-  ['bots','pages','crawlPages','missing','blockedPages'].forEach(makeSortable);
+  ['refPages','bots','pages','crawlPages','missing','blockedPages'].forEach(makeSortable);
   renderHistory(first, dataLast);
   if (!ticksLoaded && !window._ticksReq) { window._ticksReq = true; loadTicks(); } else renderTodos();
 }
@@ -767,7 +819,9 @@ function renderHistory(first, last){
   weeks.reverse().forEach((s, i) => {
     const e = shift(s,6), cur = rows.filter(r => r.date >= s && r.date <= e);
     const ps = shift(s,-7), pe = shift(s,-1), prev = ps >= first ? rows.filter(r => r.date >= ps && r.date <= pe) : null;
-    const F = findings(cur, prev, 'that week', rows, s);
+    const rcur = refs.filter(r => r.date >= s && r.date <= e), refsFirst = refs.length ? refs[0].date : null;
+    const rprev = refsFirst && ps >= refsFirst ? refs.filter(r => r.date >= ps && r.date <= pe) : null;
+    const F = findings(cur, prev, 'that week', rows, s, rcur, rprev);
     const n = realA(cur), pn = prev ? realA(prev) : null;
     out += `<details class="week"${i === 0 ? ' open' : ''}><summary><b>Week of ${nice(s)} – ${nice(e)}</b><span class="pill">${fmt(n)} real assistant fetches</span>${deltaHtml(n, pn)}</summary><div class="findings">${F.map(findingHtml).join('')}</div></details>`;
   });
