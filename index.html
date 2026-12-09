@@ -289,7 +289,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-09.3';
+const BUILD = '2026-12-09.4';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -476,7 +476,7 @@ const CATS = [
   {k:'other', label:'Other errors', color:'#B8B5B1'},
   {k:'probe', label:'Fake / probe', color:'#8A5A00'}
 ];
-const PROBE = /\.env|\.(ya?ml|ini|bak|old|sql|key|pem|mjs|conf|config|toml|log|sh|zip|tar|gz|py|rb|tfstate|backup|swp)(\?|$)|\.php|(^|\/)\.|docker-compose|wp-config|xmlrpc|userfiles|phpinfo|cgi-bin|debug-trigger|tfstate|\/proc\/|\/(vendor|node_modules|actuator|debug)\b|^\/[a-z0-9]{16,}\/?$/i;
+const PROBE = /\.env|\.(ya?ml|ini|bak|old|sql|key|pem|mjs|conf|config|toml|log|sh|zip|tar|gz|py|rb|tfstate|backup|swp)(\?|$)|\.php|(^|\/)\.|docker-compose|wp-config|xmlrpc|userfiles|phpinfo|cgi-bin|debug-trigger|tfstate|\/proc\/|\/(vendor|node_modules|actuator|debug)\b|^\/[a-z0-9]{16,}\/?$|credential|firebase|tfvars|allow_url_include|php:\/\/|service-account|\/console(\/|\?|$)|\/api\/settings/i;
 const ASSET = /\.(jpe?g|png|gif|webp|avif|svg|ico|css|js|woff2?|ttf|eot|xml|txt|json|map|pdf|mp4|webm)(\?|$)|^\/(wp-json|wp-content|wp-includes|wp-admin|feed|comments\/feed)\b/i;
 
 let rows = [], refs = [], range = 30, tab = 'overview', custom = null;
@@ -513,6 +513,7 @@ function classify(r){
   const path = r.path.split('?')[0];
   r.page = path; r.asset = ASSET.test(path);
   if (PROBE.test(r.path)) return 'probe';
+  if (/\.(js|json)$/i.test(path) && !/^\/(wp-content|wp-includes|wp-json)\//.test(path)) return 'probe';
   const s = +r.status;
   if (s >= 200 && s < 400) return 'real';
   if (s === 401 || s === 403) return 'blocked';
