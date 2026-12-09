@@ -133,7 +133,10 @@
   .tag.block { background: var(--rapid-red); color: var(--solar-white); }
   .tag.ok { background: var(--success-ink); color: var(--solar-white); }
   td.seen { font-size: 14px; color: #333; white-space: nowrap; }
-  td.path { font-size: 13px; word-break: break-all; }
+  td.path { font-size: 14px; overflow-wrap: anywhere; word-break: normal; width: 100%; }
+  .botline { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 5px; }
+  .botline span { font-size: 12px; color: #333; background: var(--panel); border: 1px solid #E3E1DE; padding: 1px 7px; white-space: nowrap; }
+  .botline b { font-weight: 700; }
   td.path a { color: var(--pitch-black); text-decoration: none; border-bottom: 1px solid var(--rule); }
   td.path a:hover { border-bottom-color: var(--rapid-red); }
   tr.top1 td { background: linear-gradient(90deg, var(--success-tint), #F6FBF8); }
@@ -286,7 +289,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-09.2';
+const BUILD = '2026-12-09.3';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -584,15 +587,23 @@ function findings(cur, prev, label, all, curStart, rcur, rprev){
     }
   }
 
-  // 4. blocking per bot (real paths only) + improvements
+  // 4. blocking per bot: current state = latest day in range with 3+ real visits; earlier blocks are history
   ALLBOTS.forEach(b => {
-    const nonProbe = cur.filter(r => r.bot === b && r.cat !== 'probe');
-    const bl = nonProbe.filter(r => r.cat === 'blocked').length;
-    const was = prev ? prev.filter(r => r.bot === b && r.cat !== 'probe') : [];
-    const wasBl = was.filter(r => r.cat === 'blocked').length;
-    const share = pct(bl, nonProbe.length), wasShare = pct(wasBl, was.length);
-    if (nonProbe.length >= 5 && share >= 50) F.push({t:'bad', ic:'✕', h:`${b} is blocked`, p:`${fmt(bl)} of ${fmt(nonProbe.length)} real requests (${share}%) got a 403 ${label}. ${OWNER[b]} can’t read the site through this bot.`, w: 10});
-    else if (was.length >= 5 && wasShare >= 50 && nonProbe.length >= 5 && share < 20) F.push({t:'good', ic:'✓', h:`${b} now gets through`, p:`Blocked ${wasShare}% of the time before, only ${share}% now.`, w: 10});
+    const np = cur.filter(r => r.bot === b && r.cat !== 'probe');
+    if (np.length < 5) return;
+    const bl = np.filter(r => r.cat === 'blocked'), share = pct(bl.length, np.length);
+    const byDay = {}; np.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+    const day = Object.keys(byDay).sort().reverse().find(k => byDay[k].length >= 3);
+    const dayShare = day ? pct(byDay[day].filter(r => r.cat === 'blocked').length, byDay[day].length) : share;
+    if (dayShare >= 50) {
+      F.push({t:'bad', ic:'✕', h:`${b} is blocked`, p:`${fmt(bl.length)} of ${fmt(np.length)} real requests (${share}%) got a 403 ${label}${day ? `, including ${dayShare}% of its visits on ${nice(day)}` : ''}. ${OWNER[b]} can’t read the site through this bot.`, w: 10});
+    } else if (bl.length && share >= 20) {
+      const lastBl = bl.reduce((m,r) => r.date > m ? r.date : m, '');
+      F.push({t:'good', ic:'✓', h:`${b} is getting through again`, p:`It was blocked until ${nice(lastBl)} (${fmt(bl.length)} requests got a 403 ${label}). Its latest visits${day ? ` on ${nice(day)}` : ''} loaded normally.`, w: 10});
+    } else if (prev) {
+      const was = prev.filter(r => r.bot === b && r.cat !== 'probe'), wasShare = pct(was.filter(r => r.cat === 'blocked').length, was.length);
+      if (was.length >= 5 && wasShare >= 50 && share < 20) F.push({t:'good', ic:'✓', h:`${b} now gets through`, p:`Blocked ${wasShare}% of the time in the period before, only ${share}% now.`, w: 10});
+    }
   });
 
   // 5. broken links
@@ -692,9 +703,9 @@ function render(){
     const pages = {};
     rIn.forEach(r => { pages[r.path] = pages[r.path] || {t:0}; pages[r.path].t++; pages[r.path][r.src] = (pages[r.path][r.src] || 0) + 1; });
     const top = Object.entries(pages).sort((a,b) => b[1].t - a[1].t).slice(0, 15);
-    let t = '<tr><th>Landing page</th><th>From</th><th>Visits</th></tr>';
-    top.forEach(([p,c]) => t += `<tr><td class="path">${link(p)}</td><td><small style="color:#333;white-space:nowrap">${REF_SRC.filter(x => c[x]).map(x => `${x} ${c[x]}`).join(' · ')}</small></td><td class="n">${c.t}</td></tr>`);
-    if (!top.length) t += `<tr><td colspan="3" style="color:var(--steel)">${refsFirst ? 'No visits from AI answers in this range.' : 'Collecting — first data arrives with the next daily update.'}</td></tr>`;
+    let t = '<tr><th>Landing page · from</th><th>Visits</th></tr>';
+    top.forEach(([p,c]) => t += `<tr><td class="path">${link(p)}<div class="botline">${REF_SRC.filter(x => c[x]).map(x => `<span>${x} <b>${c[x]}</b></span>`).join('')}</div></td><td class="n">${c.t}</td></tr>`);
+    if (!top.length) t += `<tr><td colspan="2" style="color:var(--steel)">${refsFirst ? 'No visits from AI answers in this range.' : 'Collecting — first data arrives with the next daily update.'}</td></tr>`;
     document.getElementById('refPages').innerHTML = t;
   }
 
@@ -729,7 +740,10 @@ function render(){
       const realN = c('real'), bl = c('blocked'), ms = c('missing'), pr = c('probe');
       const nonProbe = mine.length - pr, share = pct(bl, nonProbe);
       const seen = mine.filter(r => r.cat === 'real').reduce((m,r) => r.date > m ? r.date : m, '');
-      const tag = nonProbe < 3 ? '' : share >= 50 ? '<span class="tag block">Blocked</span>' : '<span class="tag ok">OK</span>';
+      const byDay = {}; mine.filter(r => r.cat !== 'probe').forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+      const lday = Object.keys(byDay).sort().reverse().find(k => byDay[k].length >= 3);
+      const nowShare = lday ? pct(byDay[lday].filter(r => r.cat === 'blocked').length, byDay[lday].length) : share;
+      const tag = nonProbe < 3 ? '' : nowShare >= 50 ? '<span class="tag block">Blocked</span>' : '<span class="tag ok">OK</span>';
       bt += `<tr><td class="bot"><b>${b}</b>${tag}<small>${OWNER[b]}</small></td>
         <td class="n${realN ? '' : ' zero'}">${fmt(realN)}</td>
         <td class="n ${bl ? 'blocked' : 'zero'}">${fmt(bl)}${bl && nonProbe ? ` <small>${share}%</small>` : ''}</td>
@@ -748,14 +762,17 @@ function render(){
     });
     const top = Object.entries(pages).sort((a,b) => b[1].t - a[1].t).slice(0, 15);
     const maxT = top.length ? top[0][1].t : 1;
-    let t = `<tr><th>Page</th><th>${split ? 'Split' : 'Bots'}</th><th>Count</th></tr>`;
+    let t = split ? `<tr><th>Page</th><th>Split</th><th>Count</th></tr>` : `<tr><th>Page · which bots</th><th>Count</th></tr>`;
     top.forEach(([p,c], i) => {
       const mid = split
         ? `<span class="mini" title="${ASSIST.map(b => `${LABEL[b]}: ${c[b] || 0}`).join(' · ')}" style="width:${Math.max(18, c.t / maxT * 110)}px">${ASSIST.map(b => `<span style="width:${(c[b] || 0) / c.t * 100}%;background:${COLORS[b]}"></span>`).join('')}</span>`
-        : `<small style="color:var(--steel);white-space:nowrap">${Object.keys(c).filter(k => k !== 't').map(k => `${k} ${c[k]}`).join(' · ')}</small>`;
-      t += `<tr class="${i === 0 && split ? 'top1' : ''}"><td class="path">${link(p)}</td><td data-v="${c.t}">${mid}</td><td class="n">${c.t}</td></tr>`;
+        : '';
+      const botline = split ? '' : `<div class="botline">${Object.keys(c).filter(k => k !== 't').sort((a,b) => c[b] - c[a]).map(k => `<span>${k} <b>${c[k]}</b></span>`).join('')}</div>`;
+      t += split
+        ? `<tr class="${i === 0 ? 'top1' : ''}"><td class="path">${link(p)}</td><td data-v="${c.t}">${mid}</td><td class="n">${c.t}</td></tr>`
+        : `<tr><td class="path">${link(p)}${botline}</td><td class="n">${c.t}</td></tr>`;
     });
-    if (!top.length) t += `<tr><td colspan="3" style="color:var(--steel)">${empty}</td></tr>`;
+    if (!top.length) t += `<tr><td colspan="${split ? 3 : 2}" style="color:var(--steel)">${empty}</td></tr>`;
     document.getElementById(id).innerHTML = t;
   };
   pageTable('pages', r => r.cat === 'real', ASSIST, 'No real assistant fetches in this range.', true);
