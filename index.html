@@ -261,6 +261,24 @@
   .tsum b.y { color: #FFD24A; } .tsum b.g { color: #5BE38A; }
   .tprog span { display: flex !important; }
   .tprog i.r { background: #E8A200; }
+  .tabs .count.g { background: var(--success-ink); }
+  .wrow { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+  .wrow:last-child { border-bottom: 0; }
+  .wst { font-family: var(--display); font-weight: 800; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; text-align: center; padding: 4px 6px; color: #fff; background: var(--success-ink); }
+  .wrow.is-review .wst { background: #FFF1C2; color: #5A3D00; }
+  .wrow b { display: block; font-family: var(--display); font-weight: 800; font-size: 17px; text-transform: uppercase; line-height: 1.2; }
+  .wrow small { display: block; font-size: 13px; color: #444; margin-top: 2px; }
+  .wrow small.wnote { color: #6B4700; }
+  .wlog { list-style: none; margin: 0; padding: 0; }
+  .wlog li { display: grid; grid-template-columns: 70px 110px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+  .wlog li:last-child { border-bottom: 0; }
+  .wd { font-family: var(--display); font-weight: 800; font-size: 15px; text-transform: uppercase; }
+  .wk { font-family: var(--display); font-weight: 800; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; text-align: center; padding: 3px 6px; background: var(--panel); color: #333; }
+  .k-done .wk { background: var(--success-tint); color: var(--success-ink); }
+  .k-rev .wk { background: #FFF1C2; color: #5A3D00; }
+  .wlog b { font-family: var(--display); font-weight: 800; font-size: 15px; text-transform: uppercase; }
+  .wlog p { margin: 2px 0 0; font-size: 14px; color: #222; }
+  @media (max-width: 720px) { .wlog li { grid-template-columns: 60px 1fr; } .wlog li .wk { display: none; } .wrow { grid-template-columns: 1fr; } }
   .tsum { display: grid; grid-template-columns: repeat(3, 150px) 1fr; gap: 0; background: var(--pitch-black); color: var(--solar-white); margin-bottom: 14px; }
   .tsum > div { padding: 12px 18px; border-left: 1px solid #333; }
   .tsum > div:first-child { border-left: 0; }
@@ -322,7 +340,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-10.4';
+const BUILD = '2026-12-10.5';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -357,6 +375,7 @@ setInterval(checkBuild, 120000);
   <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
   <button role="tab" data-tab="findings" aria-selected="false">Findings<span class="count" id="fCount"></span></button>
   <button role="tab" data-tab="improve" aria-selected="false">Improvements<span class="count" id="tCount"></span></button>
+  <button role="tab" data-tab="work" aria-selected="false">Work done<span class="count g" id="wCount"></span></button>
   <button role="tab" data-tab="history" aria-selected="false">History</button>
 </nav>
 
@@ -445,6 +464,13 @@ setInterval(checkBuild, 120000);
     <div class="sectitle">Growing AI visibility · to-do list</div>
     <p class="intro" style="margin-top:-4px">What to change so ChatGPT, Claude and Perplexity read, trust and recommend Rapid Roofing more often. Built from this site’s own log data plus published research on how AI search picks sources.</p>
     <div id="todoWrap"></div>
+  </section>
+
+  <!-- WORK DONE -->
+  <section class="view" id="v-work" hidden>
+    <div class="sectitle">Work done for AI visibility</div>
+    <p class="intro" style="margin-top:-4px">Everything the team has completed or put in place, with dates. Items “being verified” are finished on our side and waiting for the results to show in the data.</p>
+    <div id="workWrap"><p class="note">Loading…</p></div>
   </section>
 
   <!-- HISTORY -->
@@ -581,11 +607,11 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + tab);
-  document.getElementById('toolbar').style.display = (tab === 'history' || tab === 'improve') ? 'none' : '';
+  document.getElementById('toolbar').style.display = (tab === 'history' || tab === 'improve' || tab === 'work') ? 'none' : '';
   if (tab === 'overview') render();
   history.replaceState(null, '', tab === 'overview' ? location.pathname : '#' + tab);
 });
-const startTab = location.hash.slice(1); if (['findings','history','improve'].includes(startTab)) document.querySelector(`[data-tab=${startTab}]`).click();
+const startTab = location.hash.slice(1); if (['findings','history','improve','work'].includes(startTab)) document.querySelector(`[data-tab=${startTab}]`).click();
 
 /* ---------- findings engine ---------- */
 function findings(cur, prev, label, all, curStart, rcur, rprev){
@@ -995,7 +1021,7 @@ const TODOS = [
 ];
 
 // turn site paths mentioned in text (e.g. /contact-us/) into links to the live page
-const linkify = txt => txt ? txt.replace(/(^|[\s(“"'])(\/[a-z0-9][a-z0-9\-\/]*)/gi, (m, pre, path) => `${pre}<a class="plink" href="${SITE}${path}" target="_blank" rel="noopener noreferrer">${path}</a>`) : txt;
+const linkify = txt => txt ? txt.replace(/(^|[\s(“"'])(\/[a-z0-9][a-z0-9\-\/]*)/gi, (m, pre, path) => /^\/(etc|home|var|usr|proc|tmp)\//.test(path) ? m : `${pre}<a class="plink" href="${SITE}${path}" target="_blank" rel="noopener noreferrer">${path}</a>`) : txt;
 // current access state of one bot, from its most recent visits:
 // ok / blocked = judged on the latest day with 3+ real visits (plus any later visits);
 // waiting = its last judged day was blocked but it hasn't visited since, so we can't tell yet
@@ -1067,6 +1093,39 @@ async function setStatus(id, status){
   saving = false; render();
 }
 
+
+function renderWork(items, dataLast){
+  const done = items.filter(t => t.status === 'done'), rev = items.filter(t => t.status === 'review');
+  document.getElementById('wCount').textContent = done.length + rev.length || '';
+  // timeline: every logged action, plus status changes
+  const ev = [];
+  items.forEach(t => {
+    (t.actions || []).forEach(a => ev.push({d: a.d, t, text: a.t, kind: 'act'}));
+    if (t.reviewDate && !t.fromLog) ev.push({d: t.reviewDate, t, text: 'Marked as finished on our side — now being verified.', kind: 'rev'});
+    if (t.status === 'done' && t.doneDate) ev.push({d: t.doneDate, t, text: 'Marked as done.', kind: 'done'});
+    if (t.status === 'done' && t.isAuto) ev.push({d: dataLast, t, text: `Verified by the server data${t.auto ? ': ' + t.auto.msg : ''}.`, kind: 'done'});
+  });
+  ev.sort((a,b) => b.d.localeCompare(a.d) || (a.kind === 'done' ? -1 : 1));
+  const row = t => `<div class="wrow is-${t.status}"><span class="wst">${t.status === 'done' ? 'Done' : 'Being verified'}</span>
+      <div><b>${t.title}</b><small>${t.area} · ${t.owner} · ${t.status === 'done' ? (t.isAuto ? 'verified by data' : t.doneDate ? 'done ' + nice(t.doneDate) : 'done') : 'since ' + nice(t.reviewDate)}</small>
+      ${t.status === 'review' && t.auto ? `<small class="wnote">${t.auto.msg}</small>` : ''}</div></div>`;
+  const kindLbl = {act:'Action', rev:'Under review', done:'Done'};
+  document.getElementById('workWrap').innerHTML = `
+    <div class="tsum">
+      <div><b class="g">${done.length}</b><small>Done</small></div>
+      <div><b class="y">${rev.length}</b><small>Being verified</small></div>
+      <div><b>${items.length - done.length - rev.length}</b><small>Still to do</small></div>
+      <div class="tprog"><small>Share of the plan completed or in place · ${Math.round((done.length + rev.length) / items.length * 100)}%</small><span><i style="width:${Math.round(done.length / items.length * 100)}%"></i><i class="r" style="width:${Math.round(rev.length / items.length * 100)}%"></i></span></div>
+    </div>
+    <div class="two even">
+      <section class="panel"><h2>Completed · ${done.length}</h2><div class="body">${done.map(row).join('') || '<p class="note">Nothing completed yet.</p>'}</div></section>
+      <section class="panel"><h2>Being verified · ${rev.length}</h2><div class="body">${rev.map(row).join('') || '<p class="note">Nothing waiting for results.</p>'}</div></section>
+    </div>
+    <section class="panel"><h2>Activity log</h2><div class="body">
+      ${ev.length ? `<ol class="wlog">${ev.map(e => `<li class="k-${e.kind}"><span class="wd">${nice(e.d)}</span><span class="wk">${kindLbl[e.kind]}</span><div><b>${e.t.title}</b><p>${linkify(e.text)}</p></div></li>`).join('')}</ol>` : '<p class="note">No activity yet.</p>'}
+    </div></section>`;
+}
+
 function renderTodos(){
   if (!rows.length) return;
   const last = rows.reduce((m,r) => r.date > m ? r.date : m, rows[0].date);
@@ -1131,6 +1190,7 @@ function renderTodos(){
     <div class="todos">${done.map(card).join('') || '<p class="note">Nothing done yet.</p>'}</div>
 `;
 
+  renderWork(items, last);
   document.querySelectorAll('#todoWrap .tbtn').forEach(b => b.onclick = () => {
     const t = TODOS.find(x => x.id === b.dataset.id), st = b.dataset.st;
     const verb = {review:'Move to Under review', done:'Mark as done', open:'Reopen'}[st];
