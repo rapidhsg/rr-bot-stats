@@ -191,6 +191,8 @@
   .finding.good { border-left-color: var(--success); }
   .finding.bad { border-left-color: var(--rapid-red); }
   .finding.warn { border-left-color: #E8A200; }
+  .finding.prog { border-left-color: #B57E00; }
+  .finding.prog .sev { background: #FFF1C2; color: #5A3D00; }
   .finding .sev { font-family: var(--display); font-weight: 800; font-size: 13px; letter-spacing: .07em; text-transform: uppercase; padding: 4px 8px; text-align: center; white-space: nowrap; background: #EDEDED; color: #333; margin-top: 2px; }
   .finding.good .sev { background: var(--success-tint); color: var(--success-ink); }
   .finding.bad .sev { background: var(--rapid-red); color: var(--solar-white); }
@@ -235,6 +237,30 @@
   .tick em { font-style: normal; font-family: var(--display); font-weight: 800; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
   .tmeta .autolbl { color: var(--solar-white); background: #333; padding: 1px 6px; }
   .is-done .tmeta .autolbl { background: var(--success-ink); }
+  .todo { grid-template-columns: 54px 1fr; }
+  .todo.is-open.p-high { box-shadow: inset 4px 0 0 var(--rapid-red); }
+  .todo.is-review { box-shadow: inset 4px 0 0 #E8A200 !important; background: #FFFDF3; }
+  .todo.is-done { box-shadow: inset 4px 0 0 var(--success) !important; }
+  .todo.is-done h3 { text-decoration: none; color: #444; }
+  .sicon { display: grid; justify-items: center; padding-top: 16px; }
+  .sicon span { width: 24px; height: 24px; border: 2px solid var(--pitch-black); background: #fff; display: grid; place-items: center; }
+  .is-review .sicon span { border-color: #B57E00; background: linear-gradient(135deg, #E8A200 50%, #fff 50%); }
+  .is-done .sicon span { background: var(--success-ink); border-color: var(--success-ink); }
+  .is-done .sicon span::after { content: "✓"; color: #fff; font-weight: 900; font-size: 15px; }
+  .st { padding: 1px 7px; color: #fff; }
+  .is-review .tmeta .pri, .is-done .tmeta .pri { background: #8A8A8A !important; color: #fff !important; }
+  .st-rev { background: #B57E00; }
+  .st-done { background: var(--success-ink); }
+  .tacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #D6D3CF; }
+  .tbtn { font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; border: 2px solid var(--pitch-black); background: #fff; color: var(--pitch-black); padding: 5px 14px; cursor: pointer; }
+  .tbtn:hover { background: #F1F1F1; }
+  .tbtn.rv { background: #FFF1C2; border-color: #B57E00; color: #5A3D00; }
+  .tbtn.dn { background: var(--success-ink); border-color: var(--success-ink); color: #fff; }
+  .tbtn:disabled { opacity: .5; cursor: default; }
+  .tauto { font-size: 13px; color: #444; font-style: italic; }
+  .tsum b.y { color: #FFD24A; } .tsum b.g { color: #5BE38A; }
+  .tprog span { display: flex !important; }
+  .tprog i.r { background: #E8A200; }
   .tsum { display: grid; grid-template-columns: repeat(3, 150px) 1fr; gap: 0; background: var(--pitch-black); color: var(--solar-white); margin-bottom: 14px; }
   .tsum > div { padding: 12px 18px; border-left: 1px solid #333; }
   .tsum > div:first-child { border-left: 0; }
@@ -247,6 +273,7 @@
   .todo { background: var(--solar-white); outline: 1px solid var(--rule); display: grid; grid-template-columns: 54px 1fr; box-shadow: inset 4px 0 0 var(--steel); }
   .todo.p-high { box-shadow: inset 4px 0 0 var(--rapid-red); }
   .todo.p-medium { box-shadow: inset 4px 0 0 #F2A600; }
+  .todo.is-progress { box-shadow: inset 4px 0 0 #E8A200; }
   .todo.is-done { box-shadow: inset 4px 0 0 var(--success); background: #FAFCFA; }
   .todo.is-done h3 { text-decoration: line-through; color: var(--steel); }
   .tick { display: grid; place-items: center; cursor: pointer; padding-top: 4px; align-self: start; height: 56px; }
@@ -265,10 +292,15 @@
   .auto { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 8px; margin: 2px 0 4px; background: var(--page); color: #333; }
   .auto.ok { background: var(--success-tint); color: var(--success-ink); }
   .auto.no { background: var(--block-tint); color: var(--block-ink); }
+  .auto.wait { background: #FFF1C2; color: #6B4700; }
   .todo details summary { cursor: pointer; font-family: var(--display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--pitch-black); margin-top: 4px; }
   .todo details p, .todo details li { font-size: 13px; color: #333; max-width: 900px; }
   .todo details ul { margin: 4px 0; padding-left: 18px; }
-  .why, .evid { margin-top: 10px; padding: 10px 14px; }
+  .why, .evid, .acts { margin-top: 10px; padding: 10px 14px; }
+  .acts { background: var(--success-tint); border-left: 3px solid var(--success); }
+  .acts ul { margin: 4px 0 0; padding: 0; list-style: none; }
+  .acts li { font-size: 15px; color: #222; line-height: 1.5; padding: 3px 0; max-width: 980px; }
+  .acts li b { display: inline-block; min-width: 62px; font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; color: var(--success-ink); margin-right: 8px; }
   .why { background: var(--panel); border-left: 3px solid var(--pitch-black); }
   .evid { background: #FFFCE0; border-left: 3px solid #E8D400; }
   .why p, .evid p { margin: 2px 0 0; font-size: 15px; color: #222; line-height: 1.55; max-width: 980px; }
@@ -290,7 +322,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-10.1';
+const BUILD = '2026-12-10.4';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -597,7 +629,7 @@ function findings(cur, prev, label, all, curStart, rcur, rprev){
     const bl = np.filter(r => r.cat === 'blocked'), share = pct(bl.length, np.length);
     const st = botState(cur.filter(r => r.bot === b), cur.reduce((m,r) => r.date > m ? r.date : m, ''));
     if (st.state === 'blocked') {
-      F.push({t:'bad', ic:'✕', h:`${b} is blocked`, p:`${fmt(bl.length)} of ${fmt(np.length)} real requests (${share}%) got a 403 ${label}, including ${st.share}% of its visits on ${nice(st.day)}. ${OWNER[b]} can’t read the site through this bot.`, w: 10});
+      F.push({todo: /^Claude/.test(b) ? 'unblock-claude' : null, t:'bad', ic:'✕', h:`${b} is blocked`, p:`${fmt(bl.length)} of ${fmt(np.length)} real requests (${share}%) got a 403 ${label}, including ${st.share}% of its visits on ${nice(st.day)}. ${OWNER[b]} can’t read the site through this bot.`, w: 10});
     } else if (st.state === 'waiting') {
       F.push({t:'info', ic:'…', h:`${b}: waiting for its next visit`, p:`It was blocked on its last visits (${nice(st.day)}) and hasn’t come back since, so we can’t confirm yet whether it gets through now. ${fmt(bl.length)} requests got a 403 ${label}.`, w: 7});
     } else if (st.state === 'ok' && bl.length && share >= 5) {
@@ -613,7 +645,7 @@ function findings(cur, prev, label, all, curStart, rcur, rprev){
   // 5. broken links
   const miss = {}; cur.filter(r => r.cat === 'missing' && !r.asset).forEach(r => miss[r.page] = (miss[r.page] || 0) + 1);
   const mList = Object.entries(miss).sort((a,b) => b[1] - a[1]);
-  if (mList.length) F.push({t:'warn', ic:'!', h:`AI bots hit ${mList.length} broken URL${mList.length > 1 ? 's' : ''} (404)`, p:`Worth redirecting: ${mList.slice(0,3).map(([p,n]) => `${link(p)} (${n})`).join(' · ')}`, w: 7});
+  if (mList.length) F.push({todo:'fix-404s', t:'warn', ic:'!', h:`AI bots hit ${mList.length} broken URL${mList.length > 1 ? 's' : ''} (404)`, p:`Worth redirecting: ${mList.slice(0,3).map(([p,n]) => `${link(p)} (${n})`).join(' · ')}`, w: 7});
 
   // 6. fake traffic
   const probes = cur.filter(r => r.cat === 'probe').length;
@@ -639,9 +671,15 @@ function findings(cur, prev, label, all, curStart, rcur, rprev){
   const bd = Object.entries(byDay).sort((a,b) => b[1] - a[1])[0];
   if (bd && Object.keys(byDay).length > 3) F.push({t:'info', ic:'↑', h:`Busiest day: ${nice(bd[0])}`, p:`${bd[1]} real assistant fetches that day.`, w: 3});
 
+  // a problem whose fix is already in place is shown as "In progress", not as an alarm
+  F.forEach(f => { if (f.todo && (f.t === 'bad' || f.t === 'warn') && underReview(f.todo)) { f.t = 'prog'; f.w = Math.min(f.w, 6); f.h = f.todo === 'unblock-claude' ? f.h.replace(/ is blocked$/, ': unblock applied, being verified') : f.todo === 'fix-404s' ? f.h + ' — redirects in progress' : f.h; f.p = f.p.replace(/ \S+ can’t read the site through this bot\./, '') + ' <b>A fix is in place and being verified</b> — see the Improvements tab.'; } });
   return F.sort((a,b) => b.w - a.w);
 }
-const SEV = {bad:'Action needed', warn:'Watch', good:'Good news', info:'Info'};
+function underReview(id){
+  const t = typeof TODOS !== 'undefined' ? TODOS.find(x => x.id === id) : null;
+  return !!((typeof ticks !== 'undefined' && ticks['rv-' + id]) || (t && t.actions && t.actions.length));
+}
+const SEV = {bad:'Action needed', warn:'Watch', good:'Good news', info:'Info', prog:'In progress'};
 const findingHtml = f => `<div class="finding ${f.t}"><span class="sev">${SEV[f.t]}</span><div><h3>${f.h}</h3><p>${f.p}</p></div></div>`;
 
 /* ---------- render ---------- */
@@ -853,8 +891,14 @@ function renderHistory(first, last){
 const TODOS = [
   {id:'unblock-claude', area:'Access', pri:'High', effort:'S', owner:'Dev',
    title:'Unblock ClaudeBot and Claude-SearchBot',
-   why:'Anthropic runs three separate bots: ClaudeBot (collects training data), Claude-SearchBot (indexes pages for Claude’s search answers) and Claude-User (opens a page when someone asks Claude about it). Anthropic warns that blocking Claude-SearchBot can reduce a site’s visibility in Claude’s search results. Our robots.txt is the Yoast default and allows every bot, so the block is happening at the server or Cloudflare level. The Cloudways Cloudflare add-on has an “AI Crawler Blocking” switch, which is the first thing to check.',
-   evidence:'Every real ClaudeBot and Claude-SearchBot request in the logs got a 403 (refused). Claude-User still gets through, so live Claude answers can read us, but Claude’s own search index can’t.',
+   why:'Anthropic runs three separate bots: ClaudeBot (collects training data), Claude-SearchBot (indexes pages for Claude’s search answers) and Claude-User (opens a page when someone asks Claude about it). Anthropic warns that blocking Claude-SearchBot can reduce a site’s visibility in Claude’s search results. robots.txt allowed every bot, so the block had to be on the server.',
+   evidence:'Until Dec 8, every real ClaudeBot and Claude-SearchBot request got a 403 (refused). Since the fix, ClaudeBot’s visits load normally. Claude-SearchBot visits less often and is confirmed on its next visit.',
+   actions:[
+     {d:'2026-12-08', t:'Traced the 403s to the Cloudways server: a normal browser and GPTBot got 200, while any request with a Claude user agent got 403. No rule in .htaccess or robots.txt.'},
+     {d:'2026-12-08', t:'Cloudways removed the nginx rule that blocked the Claude user agents. Re-test returned 200 for ClaudeBot, Claude-SearchBot and Claude-User.'},
+     {d:'2026-12-08', t:'Watch-out: Cloudways says files in /etc/nginx/conf.d can be overwritten by platform updates. This item re-checks daily and reopens if the block returns.'},
+     {d:'2026-12-09', t:'Confirmed on real traffic: all of ClaudeBot’s visits on Dec 9 loaded normally.'}
+   ],
    sources:[{t:'Anthropic: about its crawlers', u:'https://support.claude.com/en/articles/8896518-about-anthropic-crawler'},{t:'Search Engine Journal: Claude bots explained', u:'https://www.searchenginejournal.com/anthropic-claude-bots-robots-txt-ai-decisions/568253/'}],
    check: d => botBlockCheck(d, ['ClaudeBot','Claude-SearchBot'])},
   {id:'keep-search-bots', area:'Access', pri:'High', effort:'S', owner:'Dev',
@@ -992,7 +1036,7 @@ const normTicks = j => (j && !Array.isArray(j) && typeof j === 'object') ? j : {
 async function loadTicks(){
   try { ticks = normTicks(await fetch(TICKS_URL + '?t=' + Date.now(), {cache:'no-store'}).then(r => { if (!r.ok) throw 0; return r.json(); })); ticksError = false; }
   catch(e) { ticksError = true; todoMsg = 'Error: couldn’t load saved ticks — showing the list without them'; }
-  ticksLoaded = true; renderTodos();
+  ticksLoaded = true; if (rows.length) render(); else renderTodos();
 }
 
 async function saveTick(id, done){
@@ -1006,6 +1050,23 @@ async function saveTick(id, done){
   saving = false; renderTodos();
 }
 
+/* Three states for every item:
+   Open → Under review (the work is done, waiting for results to show) → Done (verified).
+   Items with a data check move to Done by themselves when the data passes; others are marked done by hand. */
+async function setStatus(id, status){
+  const ops = status === 'done' ? [[id, true], ['rv-' + id, false]] : status === 'review' ? [['rv-' + id, true], [id, false]] : [[id, false], ['rv-' + id, false]];
+  saving = true; todoMsg = 'Saving…'; renderTodos();
+  try {
+    for (const [k, v] of ops) {
+      const r = await fetch(TICKS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id: k, done: v})});
+      if (!r.ok) throw 0;
+      ticks = normTicks(await r.json());
+    }
+    todoMsg = {done:'Saved — marked done for everyone', review:'Saved — moved to Under review for everyone', open:'Saved — reopened for everyone'}[status];
+  } catch(e) { todoMsg = 'Error: couldn’t save — check your connection and try again'; }
+  saving = false; render();
+}
+
 function renderTodos(){
   if (!rows.length) return;
   const last = rows.reduce((m,r) => r.date > m ? r.date : m, rows[0].date);
@@ -1013,50 +1074,68 @@ function renderTodos(){
   if (!ticksLoaded) { document.getElementById('todoWrap').innerHTML = '<p class="note">Loading the shared to-do list…</p>'; return; }
   const items = TODOS.map(t => {
     const auto = t.check ? t.check(d) : null;
-    const manual = ticks[t.id] || null;
     const isAuto = !!t.check && t.autoDone !== false;
-    const done = isAuto ? (auto && auto.ok === true) : !!manual;   // fully data-checked items tick themselves
-    return {...t, auto, manual, done, isAuto};
+    const doneDate = ticks[t.id] || null, reviewDate = ticks['rv-' + t.id] || null;
+    const done = isAuto ? (auto && auto.ok === true) : !!doneDate;
+    const logged = t.actions && t.actions.length ? t.actions.map(x => x.d).sort()[0] : null;
+    const review = !done && (!!reviewDate || !!logged);
+    const status = done ? 'done' : review ? 'review' : 'open';
+    return {...t, auto, isAuto, doneDate, reviewDate: reviewDate || logged, fromLog: !reviewDate && !!logged, status};
   });
   const PR = {High:0, Medium:1, Low:2};
   const areas = ['All', ...new Set(TODOS.map(t => t.area))];
   const vis = items.filter(t => todoArea === 'All' || t.area === todoArea);
-  const open = vis.filter(t => !t.done).sort((a,b) => PR[a.pri] - PR[b.pri]);
-  const done = vis.filter(t => t.done);
-  const allOpen = items.filter(t => !t.done), hi = allOpen.filter(t => t.pri === 'High').length;
+  const by = st => vis.filter(t => t.status === st).sort((a,b) => PR[a.pri] - PR[b.pri]);
+  const open = by('open'), review = by('review'), done = by('done');
+  const nOpen = items.filter(t => t.status === 'open').length, nRev = items.filter(t => t.status === 'review').length, nDone = items.filter(t => t.status === 'done').length;
+  const hi = items.filter(t => t.status === 'open' && t.pri === 'High').length;
   document.getElementById('tCount').textContent = hi || '';
-  const pctDone = Math.round((items.length - allOpen.length) / items.length * 100);
+  const pDone = Math.round(nDone / items.length * 100), pRev = Math.round(nRev / items.length * 100);
 
-  const card = t => `<div class="todo ${t.done ? 'is-done' : ''} p-${t.pri.toLowerCase()}">
-    <label class="tick ${t.isAuto ? 'auto-tick' : ''}" title="${t.isAuto ? 'Ticked automatically when the data shows it’s fixed' : (t.done ? 'Reopen' : 'Mark done')}"><input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} ${saving || t.isAuto ? 'disabled' : ''}><span></span>${t.isAuto ? '<em>Auto</em>' : ''}</label>
+  const btn = (id, st, label, cls) => `<button type="button" class="tbtn ${cls || ''}" data-id="${id}" data-st="${st}" ${saving ? 'disabled' : ''}>${label}</button>`;
+  const actionsFor = t => {
+    if (t.status === 'open') return btn(t.id, 'review', 'Mark under review', 'rv') + (t.isAuto ? '<span class="tauto">Moves to Done by itself once the data confirms it</span>' : btn(t.id, 'done', 'Mark done', 'dn'));
+    if (t.status === 'review') return (t.isAuto ? '<span class="tauto">Moves to Done by itself once the data confirms it</span>' : btn(t.id, 'done', 'Confirm done', 'dn')) + (t.fromLog ? '' : btn(t.id, 'open', 'Reopen'));
+    return t.isAuto ? '<span class="tauto">Verified by data — reopens by itself if the problem returns</span>' : btn(t.id, 'open', 'Reopen');
+  };
+  const stamp = t => t.status === 'done' ? (t.isAuto ? '<span class="st st-done">Verified by data</span>' : `<span class="st st-done">Done ${t.doneDate ? nice(t.doneDate) : ''}</span>`)
+                   : t.status === 'review' ? `<span class="st st-rev">Under review since ${nice(t.reviewDate)}</span>` : '';
+  const card = t => `<div class="todo is-${t.status} p-${t.pri.toLowerCase()}">
+    <div class="sicon" title="${t.status === 'done' ? 'Done' : t.status === 'review' ? 'Under review' : 'Open'}"><span></span></div>
     <div class="tbody">
-      <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.isAuto ? `<span class="autolbl">${t.done ? 'Verified by data' : 'Checks itself daily'}</span>` : t.manual ? `<span class="when">Done ${nice(t.manual)}</span>` : ''}</div>
+      <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.isAuto ? '<span class="autolbl">Checks itself daily</span>' : ''}${stamp(t)}</div>
       <h3>${t.title}</h3>
-      ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.auto.ok === false ? 'no' : ''}"><b>${t.auto.ok === true ? 'Passing' : t.auto.ok === false ? 'Not fixed' : 'In progress'}</b> · ${t.auto.msg}</div>` : ''}
+      ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.status === 'review' || t.auto.ok === null ? 'wait' : 'no'}"><b>${t.auto.ok === true ? 'Passing' : t.status === 'review' ? 'Being verified' : t.auto.ok === false ? 'Not fixed yet' : 'Waiting for results'}</b> · ${t.auto.msg}</div>` : ''}
       <div class="why"><span class="lab">Why it matters</span><p>${linkify(t.why)}</p></div>
       ${t.evidence ? `<div class="evid"><span class="lab">On our site</span><p>${linkify(t.evidence)}</p></div>` : ''}
+      ${t.actions && t.actions.length ? `<div class="acts"><span class="lab">Action taken</span><ul>${t.actions.map(x => `<li><b>${nice(x.d)}</b>${linkify(x.t)}</li>`).join('')}</ul></div>` : ''}
       ${t.sources && t.sources.length ? `<div class="srcs"><span class="lab">Sources</span>${t.sources.map(x => `<a href="${x.u}" target="_blank" rel="noopener noreferrer">${x.t} ↗</a>`).join('')}</div>` : ''}
+      <div class="tacts">${actionsFor(t)}</div>
     </div></div>`;
 
   document.getElementById('todoWrap').innerHTML = `
     ${todoMsg ? `<div class="editbar ${/^Error/.test(todoMsg) ? 'err' : 'on'}"><span>${esc(todoMsg)}</span></div>` : ''}
     <div class="tsum">
-      <div><b>${allOpen.length}</b><small>Open</small></div>
-      <div><b>${hi}</b><small>High priority open</small></div>
-      <div><b>${items.length - allOpen.length}</b><small>Done</small></div>
-      <div class="tprog"><small>Progress · ${pctDone}%</small><span><i style="width:${pctDone}%"></i></span></div>
+      <div><b>${nOpen}</b><small>Open</small></div>
+      <div><b class="y">${nRev}</b><small>Under review</small></div>
+      <div><b class="g">${nDone}</b><small>Done</small></div>
+      <div class="tprog"><small>Progress · ${pDone}% done${pRev ? ` · ${pRev}% under review` : ''} · ${hi} high-priority open</small><span><i style="width:${pDone}%"></i><i class="r" style="width:${pRev}%"></i></span></div>
     </div>
     <div class="range tfilter" role="group" aria-label="Area">${areas.map(a => `<button data-a="${a}" aria-pressed="${a === todoArea}">${a}</button>`).join('')}</div>
     <div class="sectitle">Open · ${open.length}</div>
     <div class="todos">${open.map(card).join('') || '<p class="note">Nothing open here.</p>'}</div>
+    <div class="sectitle" style="margin-top:22px">Under review · ${review.length}</div>
+    <p class="note" style="margin:-6px 0 10px">Work is done; waiting for the results to show before it counts as done.</p>
+    <div class="todos">${review.map(card).join('') || '<p class="note">Nothing under review.</p>'}</div>
     <div class="sectitle" style="margin-top:22px">Done · ${done.length}</div>
-    <div class="todos">${done.map(card).join('') || '<p class="note">Tick an item when it’s finished and it moves here.</p>'}</div>
+    <div class="todos">${done.map(card).join('') || '<p class="note">Nothing done yet.</p>'}</div>
 `;
 
-  document.querySelectorAll('#todoWrap input[type=checkbox]').forEach(cb => cb.onchange = () => {
-    const t = TODOS.find(x => x.id === cb.dataset.id);
-    if (!confirm(`${cb.checked ? 'Mark as done' : 'Reopen'} for everyone?\n\n“${t.title}”`)) { cb.checked = !cb.checked; return; }
-    saveTick(cb.dataset.id, cb.checked);
+  document.querySelectorAll('#todoWrap .tbtn').forEach(b => b.onclick = () => {
+    const t = TODOS.find(x => x.id === b.dataset.id), st = b.dataset.st;
+    const verb = {review:'Move to Under review', done:'Mark as done', open:'Reopen'}[st];
+    if (!confirm(`${verb} for everyone?\n\n“${t.title}”`)) return;
+    setStatus(t.id, st);
   });
   document.querySelectorAll('#todoWrap .tfilter button').forEach(b => b.onclick = () => { todoArea = b.dataset.a; renderTodos(); });
 }
