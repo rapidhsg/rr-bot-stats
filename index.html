@@ -131,6 +131,7 @@
   td.blocked .n, td.n.blocked { color: var(--block-ink); }
   .tag { display: inline-block; font-family: var(--display); font-weight: 800; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 6px; vertical-align: 2px; margin-left: 6px; }
   .tag.block { background: var(--rapid-red); color: var(--solar-white); }
+  .tag.wait { background: #E8A200; color: #000; }
   .tag.ok { background: var(--success-ink); color: var(--solar-white); }
   td.seen { font-size: 14px; color: #333; white-space: nowrap; }
   td.path { font-size: 14px; overflow-wrap: anywhere; word-break: normal; width: 100%; }
@@ -289,7 +290,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-09.4';
+const BUILD = '2026-12-10.1';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -588,19 +589,21 @@ function findings(cur, prev, label, all, curStart, rcur, rprev){
     }
   }
 
-  // 4. blocking per bot: current state = latest day in range with 3+ real visits; earlier blocks are history
+  // 4. blocking per bot: current state from the latest visits; earlier blocks are history
+  const dataLastAll = all && all.length ? all.reduce((m,r) => r.date > m ? r.date : m, '') : '';
   ALLBOTS.forEach(b => {
     const np = cur.filter(r => r.bot === b && r.cat !== 'probe');
     if (np.length < 5) return;
     const bl = np.filter(r => r.cat === 'blocked'), share = pct(bl.length, np.length);
-    const byDay = {}; np.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
-    const day = Object.keys(byDay).sort().reverse().find(k => byDay[k].length >= 3);
-    const dayShare = day ? pct(byDay[day].filter(r => r.cat === 'blocked').length, byDay[day].length) : share;
-    if (dayShare >= 50) {
-      F.push({t:'bad', ic:'✕', h:`${b} is blocked`, p:`${fmt(bl.length)} of ${fmt(np.length)} real requests (${share}%) got a 403 ${label}${day ? `, including ${dayShare}% of its visits on ${nice(day)}` : ''}. ${OWNER[b]} can’t read the site through this bot.`, w: 10});
-    } else if (bl.length && share >= 20) {
+    const st = botState(cur.filter(r => r.bot === b), cur.reduce((m,r) => r.date > m ? r.date : m, ''));
+    if (st.state === 'blocked') {
+      F.push({t:'bad', ic:'✕', h:`${b} is blocked`, p:`${fmt(bl.length)} of ${fmt(np.length)} real requests (${share}%) got a 403 ${label}, including ${st.share}% of its visits on ${nice(st.day)}. ${OWNER[b]} can’t read the site through this bot.`, w: 10});
+    } else if (st.state === 'waiting') {
+      F.push({t:'info', ic:'…', h:`${b}: waiting for its next visit`, p:`It was blocked on its last visits (${nice(st.day)}) and hasn’t come back since, so we can’t confirm yet whether it gets through now. ${fmt(bl.length)} requests got a 403 ${label}.`, w: 7});
+    } else if (st.state === 'ok' && bl.length && share >= 5) {
       const lastBl = bl.reduce((m,r) => r.date > m ? r.date : m, '');
-      F.push({t:'good', ic:'✓', h:`${b} is getting through again`, p:`It was blocked until ${nice(lastBl)} (${fmt(bl.length)} requests got a 403 ${label}). Its latest visits${day ? ` on ${nice(day)}` : ''} loaded normally.`, w: 10});
+      const since = np.filter(r => r.date > lastBl && r.cat === 'real').length;
+      F.push({t:'good', ic:'✓', h:`${b} is getting through again`, p:`It was blocked until ${nice(lastBl)} (${fmt(bl.length)} requests got a 403 ${label}). Since then ${fmt(since)} visit${since === 1 ? '' : 's'} loaded normally, the latest on ${nice(st.lastVisit)}.`, w: 10});
     } else if (prev) {
       const was = prev.filter(r => r.bot === b && r.cat !== 'probe'), wasShare = pct(was.filter(r => r.cat === 'blocked').length, was.length);
       if (was.length >= 5 && wasShare >= 50 && share < 20) F.push({t:'good', ic:'✓', h:`${b} now gets through`, p:`Blocked ${wasShare}% of the time in the period before, only ${share}% now.`, w: 10});
@@ -741,10 +744,8 @@ function render(){
       const realN = c('real'), bl = c('blocked'), ms = c('missing'), pr = c('probe');
       const nonProbe = mine.length - pr, share = pct(bl, nonProbe);
       const seen = mine.filter(r => r.cat === 'real').reduce((m,r) => r.date > m ? r.date : m, '');
-      const byDay = {}; mine.filter(r => r.cat !== 'probe').forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
-      const lday = Object.keys(byDay).sort().reverse().find(k => byDay[k].length >= 3);
-      const nowShare = lday ? pct(byDay[lday].filter(r => r.cat === 'blocked').length, byDay[lday].length) : share;
-      const tag = nonProbe < 3 ? '' : nowShare >= 50 ? '<span class="tag block">Blocked</span>' : '<span class="tag ok">OK</span>';
+      const st = botState(mine, last);
+      const tag = nonProbe < 3 || st.state === 'none' ? '' : st.state === 'blocked' ? '<span class="tag block">Blocked</span>' : st.state === 'waiting' ? '<span class="tag wait">Waiting</span>' : '<span class="tag ok">OK</span>';
       bt += `<tr><td class="bot"><b>${b}</b>${tag}<small>${OWNER[b]}</small></td>
         <td class="n${realN ? '' : ' zero'}">${fmt(realN)}</td>
         <td class="n ${bl ? 'blocked' : 'zero'}">${fmt(bl)}${bl && nonProbe ? ` <small>${share}%</small>` : ''}</td>
@@ -951,21 +952,36 @@ const TODOS = [
 
 // turn site paths mentioned in text (e.g. /contact-us/) into links to the live page
 const linkify = txt => txt ? txt.replace(/(^|[\s(“"'])(\/[a-z0-9][a-z0-9\-\/]*)/gi, (m, pre, path) => `${pre}<a class="plink" href="${SITE}${path}" target="_blank" rel="noopener noreferrer">${path}</a>`) : txt;
+// current access state of one bot, from its most recent visits:
+// ok / blocked = judged on the latest day with 3+ real visits (plus any later visits);
+// waiting = its last judged day was blocked but it hasn't visited since, so we can't tell yet
+function botState(list, dataLast){
+  const np = list.filter(r => r.cat !== 'probe'); if (!np.length) return {state:'none'};
+  const byDay = {}; np.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+  const days = Object.keys(byDay).sort(), day = [...days].reverse().find(k => byDay[k].length >= 3);
+  const lastVisit = days[days.length - 1];
+  if (!day) return {state:'none', lastVisit};
+  const share = pct(byDay[day].filter(r => r.cat === 'blocked').length, byDay[day].length);
+  const after = np.filter(r => r.date > day), afterBl = after.filter(r => r.cat === 'blocked').length;
+  if (share >= 50) {
+    if (after.length && !afterBl) return {state:'ok', day: lastVisit, share: 0, lastVisit};
+    if (!after.length && day < dataLast) return {state:'waiting', day, share, lastVisit};
+    return {state:'blocked', day, share, lastVisit};
+  }
+  if (afterBl && afterBl === after.length) return {state:'blocked', day: lastVisit, share: 100, lastVisit};
+  return {state:'ok', day, share, lastVisit};
+}
 function botBlockCheck(d, bots){
-  // judge each bot on its most recent day with 3+ real visits, so a fix shows up the next day
-  const parts = bots.map(b => {
-    const rs = d.last14.filter(r => r.bot === b && r.cat !== 'probe');
-    const byDay = {}; rs.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
-    const day = Object.keys(byDay).sort().reverse().find(k => byDay[k].length >= 3);
-    if (!day) return {b, n: 0};
-    const bl = byDay[day].filter(r => r.cat === 'blocked').length;
-    return {b, n: byDay[day].length, day, share: Math.round(bl / byDay[day].length * 100)};
-  });
-  const seen = parts.filter(p => p.n >= 3);
-  if (!seen.length) return {ok:null, msg:'Waiting for recent visits to check'};
-  const bad = seen.filter(p => p.share >= 20);
-  return bad.length ? {ok:false, msg: bad.map(p => `${p.b} blocked on ${p.share}% of visits on ${nice(p.day)}`).join(' · ')}
-                    : {ok:true, msg: seen.map(p => `${p.b} getting through (${nice(p.day)})`).join(' · ')};
+  const parts = bots.map(b => ({b, ...botState(d.last14.filter(r => r.bot === b), d.dataLast)}));
+  const known = parts.filter(p => p.state !== 'none');
+  if (!known.length) return {ok:null, msg:'Waiting for recent visits to check'};
+  const line = p => p.state === 'ok' ? `${p.b} getting through (${nice(p.day)})`
+                  : p.state === 'waiting' ? `${p.b} hasn’t visited since ${nice(p.day)} — waiting for its next visit`
+                  : `${p.b} blocked on ${p.share}% of visits on ${nice(p.day)}`;
+  const msg = known.map(line).join(' · ');
+  if (known.some(p => p.state === 'blocked')) return {ok:false, msg};
+  if (known.some(p => p.state === 'waiting')) return {ok:null, msg};
+  return {ok:true, msg};
 }
 
 /* shared tick state: stored on the Cloudways staging app (rr-ai-ticks.php → private_html/ai-bots/todos.json), so everyone sees the same list */
@@ -993,7 +1009,7 @@ async function saveTick(id, done){
 function renderTodos(){
   if (!rows.length) return;
   const last = rows.reduce((m,r) => r.date > m ? r.date : m, rows[0].date);
-  const d = {last7: rows.filter(r => r.date > shift(last, -7)), last14: rows.filter(r => r.date > shift(last, -14))};
+  const d = {dataLast: last, last7: rows.filter(r => r.date > shift(last, -7)), last14: rows.filter(r => r.date > shift(last, -14))};
   if (!ticksLoaded) { document.getElementById('todoWrap').innerHTML = '<p class="note">Loading the shared to-do list…</p>'; return; }
   const items = TODOS.map(t => {
     const auto = t.check ? t.check(d) : null;
@@ -1016,7 +1032,7 @@ function renderTodos(){
     <div class="tbody">
       <div class="tmeta"><span class="pri">${t.pri}</span><span>${t.area}</span><span>Effort ${t.effort}</span><span>${t.owner}</span>${t.isAuto ? `<span class="autolbl">${t.done ? 'Verified by data' : 'Checks itself daily'}</span>` : t.manual ? `<span class="when">Done ${nice(t.manual)}</span>` : ''}</div>
       <h3>${t.title}</h3>
-      ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.auto.ok === false ? 'no' : ''}"><b>${t.auto.ok === true ? 'Passing' : t.auto.ok === false ? 'Not fixed' : 'Pending'}</b> · ${t.auto.msg}</div>` : ''}
+      ${t.auto ? `<div class="auto ${t.auto.ok === true ? 'ok' : t.auto.ok === false ? 'no' : ''}"><b>${t.auto.ok === true ? 'Passing' : t.auto.ok === false ? 'Not fixed' : 'In progress'}</b> · ${t.auto.msg}</div>` : ''}
       <div class="why"><span class="lab">Why it matters</span><p>${linkify(t.why)}</p></div>
       ${t.evidence ? `<div class="evid"><span class="lab">On our site</span><p>${linkify(t.evidence)}</p></div>` : ''}
       ${t.sources && t.sources.length ? `<div class="srcs"><span class="lab">Sources</span>${t.sources.map(x => `<a href="${x.u}" target="_blank" rel="noopener noreferrer">${x.t} ↗</a>`).join('')}</div>` : ''}
