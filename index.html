@@ -97,7 +97,8 @@
   /* Panels */
   .panel { background: var(--solar-white); outline: 1px solid #D6D3CF; margin-bottom: 16px; }
   .panel h2 { margin: 0; background: var(--pitch-black); color: var(--solar-white); font-family: var(--display); font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: .02em; padding: 11px 16px; display: flex; align-items: center; gap: 12px; }
-  .panel h2 small { margin-left: auto; font-size: 11px; color: #BDBDBD; letter-spacing: .1em; }
+  .panel h2 small { margin-left: auto; font-size: 13px; color: var(--flash-yellow, #FFFF00); letter-spacing: .08em; }
+  .panel h2 small:empty { display: none; }
   .panel .body { padding: 14px 16px 16px; }
   .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
   .legend span { display: flex; align-items: center; gap: 7px; }
@@ -340,7 +341,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-10.5';
+const BUILD = '2026-12-11.1';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -755,7 +756,7 @@ function render(){
   const F = findings(inR, prev, label, rows, start, rIn, rPrev);
   document.getElementById('fCount').textContent = F.filter(f => f.t === 'bad' || f.t === 'warn').length || '';
   document.getElementById('keyFindings').innerHTML = F.slice(0,4).map(findingHtml).join('') + `<p class="note" style="margin:2px 0 0">${F.length} findings in total — see the <a href="#" onclick="document.querySelector('[data-tab=findings]').click();return false">Findings tab</a>.</p>`;
-  document.getElementById('kfSub').textContent = `${rangeTxt(start, last)}`;
+  document.getElementById('kfSub').textContent = '';
   document.getElementById('fTitle').textContent = `Findings · ${rangeTxt(start, last)}`;
   document.getElementById('allFindings').innerHTML = F.map(findingHtml).join('');
 
@@ -763,7 +764,7 @@ function render(){
   {
     const n = rIn.length, pn = rPrev ? rPrev.length : null, nPages = new Set(rIn.map(r => r.path)).size;
     const srcs = REF_SRC.filter(x => x === 'ChatGPT' || rIn.some(r => r.src === x));
-    document.getElementById('refSub').textContent = refsFirst && start < refsFirst ? `${rangeTxt(start, last)} · tracked since ${nice(refsFirst)}` : rangeTxt(start, last);
+    document.getElementById('refSub').textContent = refsFirst && start < refsFirst ? `Counted from ${nice(refsFirst)} · no data before that` : '';
     document.getElementById('refTiles').innerHTML =
       `<div class="rt main"><small>Visits from AI answers</small><b>${fmt(n)}</b><span>${deltaHtml(n, pn)}${pn != null ? ' vs previous period' : 'one per person, page and day'}</span></div>` +
       srcs.map(x => `<div class="rt"><small>${x}</small><b>${fmt(rIn.filter(r => r.src === x).length)}</b></div>`).join('') +
@@ -789,7 +790,7 @@ function render(){
 
   // chart
   document.getElementById('legend').innerHTML = ASSIST.map(b => `<span><span class="sw" style="background:${COLORS[b]}"></span>${LABEL[b]}</span>`).join('');
-  document.getElementById('chartSub').textContent = `${rangeTxt(start, last)}`;
+  document.getElementById('chartSub').textContent = '';
   drawChart(days, ASSIST.map(b => ({b, v: days.map(d => inR.filter(r => r.bot === b && r.date === d && r.cat === 'real').length)})));
 
   // category bar
