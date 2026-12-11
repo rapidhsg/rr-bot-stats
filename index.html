@@ -90,6 +90,8 @@
   .delta.down { background: var(--block-tint); color: var(--block-ink); }
   .tile.hero .delta.up { background: #0B3D1C; color: #5BE38A; }
   .tile.hero .delta.down { background: #3D0B0B; color: #FF8A8A; }
+  .rt.main .delta.up { background: #0B3D1C; color: #5BE38A; }
+  .rt.main .delta.down { background: #3D0B0B; color: #FF8A8A; }
   .sw { display: inline-block; width: 12px; height: 12px; flex: none; }
   .share { height: 6px; background: var(--rule); margin-top: 10px; display: flex; }
   .share span { display: block; height: 100%; }
@@ -115,7 +117,7 @@
   .rt b { display: block; font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1.05; }
   .rt span { display: block; font-size: 13px; color: #333; margin-top: 2px; }
   .rt.main { background: var(--pitch-black); color: var(--solar-white); min-width: 240px; }
-  .rt.main small, .rt.main span { color: #BDBDBD; }
+  .rt.main small, .rt.main span { color: #E0E0E0; }
   .rt.main b { color: var(--flash-yellow); font-size: 44px; }
   .rt.lead { margin-left: auto; }
   .two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
@@ -341,7 +343,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-11.1';
+const BUILD = '2026-12-11.2';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
