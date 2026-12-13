@@ -351,7 +351,7 @@
 <script>
 /* Cache guard: GitHub Pages tells browsers to keep this page for 10 minutes.
    On every load, quietly fetch the live copy (bypassing the cache); if its BUILD differs, reload once with a fresh URL. */
-const BUILD = '2026-12-13.2';
+const BUILD = '2026-12-13.3';
 function checkBuild(){
   try {
     fetch(location.pathname + '?nocache=' + Date.now(), {cache:'no-store'}).then(r => r.text()).then(t => {
@@ -1171,7 +1171,9 @@ function renderTodos(){
   const areas = ['All', ...new Set(TODOS.map(t => t.area))];
   const vis = items.filter(t => todoArea === 'All' || t.area === todoArea);
   const by = st => vis.filter(t => t.status === st).sort((a,b) => PR[a.pri] - PR[b.pri]);
-  const open = by('open'), prog = by('progress'), review = by('review'), done = by('done');
+  const SO = {open:0, progress:1, review:2};
+  const active = vis.filter(t => t.status !== 'done').sort((a,b) => PR[a.pri] - PR[b.pri] || SO[a.status] - SO[b.status]);
+  const done = by('done');
   const nProg = items.filter(t => t.status === 'progress').length, nOpen = items.filter(t => t.status === 'open').length, nRev = items.filter(t => t.status === 'review').length, nDone = items.filter(t => t.status === 'done').length;
   const hi = items.filter(t => t.status === 'open' && t.pri === 'High').length;
   document.getElementById('tCount').textContent = hi || '';
@@ -1209,14 +1211,9 @@ function renderTodos(){
       <div class="tprog"><small>Progress · ${pDone}% done${pRev ? ` · ${pRev}% under review` : ''} · ${hi} high-priority open</small><span><i style="width:${pDone}%"></i><i class="r" style="width:${pRev}%"></i></span></div>
     </div>
     <div class="range tfilter" role="group" aria-label="Area">${areas.map(a => `<button data-a="${a}" aria-pressed="${a === todoArea}">${a}</button>`).join('')}</div>
-    <div class="sectitle">Open · ${open.length}</div>
-    <div class="todos">${open.map(card).join('') || '<p class="note">Nothing open here.</p>'}</div>
-    <div class="sectitle" style="margin-top:22px">In progress · ${prog.length}</div>
-    <p class="note" style="margin:-6px 0 10px">Noticed and being worked on.</p>
-    <div class="todos">${prog.map(card).join('') || '<p class="note">Nothing in progress.</p>'}</div>
-    <div class="sectitle" style="margin-top:22px">Under review · ${review.length}</div>
-    <p class="note" style="margin:-6px 0 10px">Work is done; waiting for the results to show before it counts as done.</p>
-    <div class="todos">${review.map(card).join('') || '<p class="note">Nothing under review.</p>'}</div>
+    <div class="sectitle">To do · ${active.length}</div>
+    <p class="note" style="margin:-6px 0 10px">Sorted by priority. The coloured tag shows each item's status: <b style="color:#2F6FB3">In progress</b> = noticed and being worked on · <b style="color:#B57E00">Under review</b> = work done, waiting for results.</p>
+    <div class="todos">${active.map(card).join('') || '<p class="note">Nothing left to do here.</p>'}</div>
     <div class="sectitle" style="margin-top:22px">Done · ${done.length}</div>
     <div class="todos">${done.map(card).join('') || '<p class="note">Nothing done yet.</p>'}</div>
 `;
